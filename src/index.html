@@ -90,8 +90,10 @@ section h2{font-size:28px;margin:8px 0}section h2:not(:first-child){margin-top:2
 <fieldset><legend>Cordas</legend>
 <svg class="court" id="live" viewBox="0 0 360 170" role="img" aria-label="Raquete com a tensão das cordas"></svg>
 <label class="f"><span id="mainsT">Corda</span><input id="mains" autocomplete="off" autocapitalize="words" placeholder="Escolha a marca ou escreva"></label><div class="sug" data-for="mains"></div>
+<label class="f"><span id="gmT">Espessura (mm)</span><input id="gm" inputmode="decimal" autocomplete="off" placeholder="Por exemplo, 1.25"></label>
 <label class="chk"><input type="checkbox" id="same" checked>Mesma corda nas horizontais</label>
 <label class="f" id="crossL">Corda horizontal<input id="cross" autocomplete="off" autocapitalize="words"></label><div class="sug" data-for="cross"></div>
+<label class="f" id="gcL">Espessura horizontal (mm)<input id="gc" inputmode="decimal" autocomplete="off"></label>
 <div class="two"><label class="f">Tensão vertical<input id="tm" inputmode="decimal" autocomplete="off"></label><label class="f">Tensão horizontal<input id="tc" inputmode="decimal" autocomplete="off"></label></div>
 <div class="seg" data-seg="unit" role="radiogroup" aria-label="Unidade da tensão"></div><p class="err" id="uh" hidden>Esse valor parece estar em libras.</p>
 <div><b>Quem forneceu as cordas?</b><div class="seg" data-seg="supply" role="radiogroup" aria-label="Quem forneceu as cordas" style="margin-top:6px"></div></div></fieldset>
@@ -158,8 +160,8 @@ const CS={"Babolat":"RPM Blast|RPM Blast Rough|RPM Team|RPM Soft|RPM Dual|Pro Hu
 "ReString":"Zero|Sync|Vivo|Slap",
 "Grapplesnake":"Tour Sniper|Game Changer|Tour M8|Alpha|Soldier|Aspera Triplum",
 "Diadem":"Solstice Power|Solstice Pro|Solstice Black|Elite XT|Impulse"};
-const full=o=>Object.entries(o).flatMap(([b,m])=>m.split('|').map(x=>b+' '+x)),RAL=full(CR),SAL=full(CS),GAUGE=['1.15','1.20','1.25','1.30','1.35'];
-const TEXT=['client','phone','racket','mains','cross','tm','tc','gripColor','gripSize','price','paid','date','notes'];
+const full=o=>Object.entries(o).flatMap(([b,m])=>m.split('|').map(x=>b+' '+x)),RAL=full(CR),SAL=full(CS);
+const TEXT=['client','phone','racket','mains','gm','cross','gc','tm','tc','gripColor','gripSize','price','paid','date','notes'];
 const FIL=[['now','Em curso',j=>j.status!=='done'],['owe','Por pagar',j=>owed(j)>0],['done','Entregues',j=>j.status==='done'],['all','Todas',()=>true]];
 let db,dl,jobs=[],clients=[],view='raquetes',fil='now',max=60,editing=null,cid=null,payId=null,dateSet=false,busy=false,okJobs=false,okClients=false;
 const owed=j=>Math.max(0,Math.round(((Number(j.price)||0)-(Number(j.paid)||0))*100)/100);
@@ -180,25 +182,26 @@ const live=()=>{const u=seg('unit'),m=$('tm').value.trim()||'–',c=$('tc').valu
 $('live').innerHTML=head(180,82,52,66,'h2c')+`<g fill="#fff" font-family="Barlow,sans-serif" font-weight="600" font-size="14" text-anchor="middle"><text x="62" y="50">Verticais</text><text x="298" y="50">Horizontais</text><g font-family="Barlow Condensed,Arial Narrow,sans-serif" font-size="44"><text x="62" y="98">${esc(m.slice(0,5))}</text><text x="298" y="98" fill="#dcec3f">${esc(c.slice(0,5))}</text></g><text x="62" y="120">${u}</text><text x="298" y="120">${u}</text></g>`;
 $('uh').hidden=!(u==='kg'&&Math.max(num($('tm').value)||0,num($('tc').value)||0)>38)};
 
-const sync=()=>{const same=$('same').checked;$('crossL').hidden=same;document.querySelector('[data-for=cross]').hidden=same;$('mainsT').textContent=same?'Corda':'Corda vertical';$('gripC').hidden=!seg('grip');
+const sync=()=>{const same=$('same').checked;$('crossL').hidden=$('gcL').hidden=same;$('gmT').textContent=same?'Espessura (mm)':'Espessura vertical (mm)';document.querySelector('[data-for=cross]').hidden=same;$('mainsT').textContent=same?'Corda':'Corda vertical';$('gripC').hidden=!seg('grip');
 const n=norm($('client').value),c=clients.find(x=>norm(x.name)===n);$('phoneL').hidden=!n||!!c;
 const last=c&&!editing&&jobs.filter(j=>j.clientId===c.id&&(!$('racket').value.trim()||norm(j.racket)===norm($('racket').value))).sort(byDate)[0];
-const show=last&&!$('mains').value.trim();$('repeat').hidden=!show;if(show){$('repeat').dataset.last=last.id;$('repeat').textContent=`Repetir a última: ${last.racket}, ${last.mains||'corda não indicada'}, ${dec(last.tm)||'–'}/${dec(last.tc)||'–'} ${last.unit}`}live()};
+const show=last&&!$('mains').value.trim();$('repeat').hidden=!show;if(show){$('repeat').dataset.last=last.id;$('repeat').textContent=`Repetir a última: ${last.racket}, ${corda(last,'mains')||'corda não indicada'}, ${dec(last.tm)||'–'}/${dec(last.tc)||'–'} ${last.unit}`}live()};
+// corda com a espessura; nos registos antigos a espessura vem no próprio nome
+const corda=(j,k)=>[j[k],j[k==='mains'?'gm':'gc']].filter(Boolean).join(' '),hib=j=>!!corda(j,'cross')&&norm(corda(j,'cross'))!==norm(corda(j,'mains'));
 const uniq=a=>{const m=new Map;for(const x of a)if(x){const k=norm(x),o=m.get(k)||{t:x,n:0};o.n++;m.set(k,o)}return[...m.values()].sort((a,b)=>b.n-a.n).map(x=>x.t)};
-const sugs=id=>{const v=norm($(id).value),n=norm($('client').value),str=id==='mains'||id==='cross',cat=id==='racket'?CR:str?CS:null;let a=[],brands='',extra='';
+const sugs=id=>{const v=norm($(id).value),n=norm($('client').value),str=id==='mains'||id==='cross',cat=id==='racket'?CR:str?CS:null;let a=[],brands='';
 if(id==='client')a=v?clients.map(c=>c.name):uniq([...jobs].sort(byDate).slice(0,30).map(nameOf));
 if(id==='racket'){const mine=uniq(jobs.filter(j=>norm(nameOf(j))===n).map(j=>j.racket));a=v?[...mine,...uniq(jobs.map(j=>j.racket)),...RAL]:mine}
-if(str){const mine=uniq(jobs.flatMap(j=>[j.mains,j.cross]));a=v?[...mine,...SAL]:mine.slice(0,4);
-if(v&&SAL.some(x=>norm(x)===v))extra='<b>Espessura (mm)</b>'+GAUGE.map(g=>`<button type="button" data-v="${esc($(id).value.trim()+' '+g)}">${g}</button>`).join('')}
+if(str){const mine=uniq(jobs.flatMap(j=>[j.mains,j.cross]));a=v?[...mine,...SAL]:mine.slice(0,4);}
 const w=v.split(' '),seen=new Set([v]);a=a.filter(x=>{const k=norm(x);if(seen.has(k)||!w.every(t=>k.includes(t)))return false;seen.add(k);return true});
 if(cat&&!v)brands='<b>Marcas</b>'+Object.keys(cat).map(b=>`<button type="button" data-b="${esc(b)}">${esc(b)}</button>`).join('');
 const br=cat&&Object.keys(cat).find(b=>norm(b)===v),L=br?br.length+1:0;
-document.querySelector(`[data-for=${id}]`).innerHTML=extra+a.slice(0,cat?80:5).map(x=>`<button type="button" data-v="${esc(x)}">${esc(L&&norm(x).startsWith(v+' ')?x.slice(L):x)}</button>`).join('')+brands};
+document.querySelector(`[data-for=${id}]`).innerHTML=a.slice(0,cat?80:5).map(x=>`<button type="button" data-v="${esc(x)}">${esc(L&&norm(x).startsWith(v+' ')?x.slice(L):x)}</button>`).join('')+brands};
 const noSug=()=>document.querySelectorAll('[data-for]').forEach(e=>e.innerHTML='');
 
 const vals=()=>{const o={same:$('same').checked};TEXT.forEach(k=>o[k]=$(k).value);Object.keys(SEG).forEach(k=>o[k]=seg(k));return o};
 const put=o=>{TEXT.forEach(k=>$(k).value=o[k]??'');$('same').checked=o.same!==false;Object.keys(SEG).forEach(k=>setSeg(k,o[k]??SEG[k][0][0]))};
-const jobVals=j=>({...j,client:nameOf(j),phone:'',tm:dec(j.tm),tc:dec(j.tc),price:dec(j.price),paid:dec(j.paid),same:!j.cross||norm(j.cross)===norm(j.mains)});
+const jobVals=j=>({...j,client:nameOf(j),phone:'',tm:dec(j.tm),tc:dec(j.tc),price:dec(j.price),paid:dec(j.paid),same:!hib(j)});
 const openForm=(id,v)=>{const j=jobs.find(x=>x.id===id),last=[...jobs].sort(byDate)[0];editing=id||null;dateSet=!!id;put({date:iso(),unit:last?.unit||'kg',...(j?jobVals(j):{}),...(v||{})});
 $('ft').textContent=id?'Editar raquete':'Nova raquete';$('del').hidden=!id;$('fe').hidden=true;noSug();sync();if(!$('form').open)$('form').showModal();$('form').scrollTop=0};
 
@@ -215,20 +218,20 @@ for(const [k,t] of [['tm','A tensão vertical'],['tc','A tensão horizontal'],['
 if(!okJobs||!okClients)return fail('Os registos ainda não abriram. Espere um momento e tente outra vez.');
 busy=true;$('save').disabled=true;$('save').textContent='A guardar…';
 try{need();let c=clients.find(x=>norm(x.name)===norm(v.client));if(!c){c={id:db.collection('clients').doc().id,name:v.client.trim(),phone:v.phone.trim(),notes:'',created:Date.now()};await db.doc('clients/'+c.id).set(strip(c));if(!cl(c.id))clients.push(c)}
-const old=jobs.find(j=>j.id===editing),paid=num(v.paid),price=num(v.price)??paid,mains=v.mains.trim();
+const old=jobs.find(j=>j.id===editing),paid=num(v.paid),price=num(v.price)??paid,mains=v.mains.trim(),esp=x=>x.trim().replace(',','.'),gm=esp(v.gm);
 const id=editing||db.collection('jobs').doc().id;
-await saveJob(id,{...(old||{created:Date.now()}),clientId:c.id,clientName:c.name,racket:v.racket.trim(),mains,cross:v.same?mains:v.cross.trim(),tm:num(v.tm),tc:num(v.tc),unit:v.unit,supply:v.supply,grip:v.grip,gripColor:v.grip?v.gripColor.trim():'',gripSize:v.gripSize,price,paid,method:v.method,status:v.status,date:(dateSet&&v.date)||iso(),notes:v.notes.trim(),paidAt:paid?(old?.paid===paid&&old?.paidAt||iso()):null});
+await saveJob(id,{...(old||{created:Date.now()}),clientId:c.id,clientName:c.name,racket:v.racket.trim(),mains,gm,cross:v.same?mains:v.cross.trim(),gc:v.same?gm:esp(v.gc),tm:num(v.tm),tc:num(v.tc),unit:v.unit,supply:v.supply,grip:v.grip,gripColor:v.grip?v.gripColor.trim():'',gripSize:v.gripSize,price,paid,method:v.method,status:v.status,date:(dateSet&&v.date)||iso(),notes:v.notes.trim(),paidAt:paid?(old?.paid===paid&&old?.paidAt||iso()):null});
 $('form').close();toast(editing?'Alterações guardadas.':'Raquete registada.');editing=null}catch(e){fail(errText(e))}finally{busy=false;$('save').disabled=false;$('save').textContent='Guardar'}};
 $('jf').addEventListener('input',e=>{if(e.target.id==='date')dateSet=true;if(e.target.name==='method'&&e.target.value&&!$('paid').value.trim())$('paid').value=$('price').value;if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id);sync()});
 $('jf').addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea')){noSug();if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id)}});
 $('jf').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.preventDefault()});
 $('jf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b){const i=b.parentElement.dataset.for;$(i).value=b.dataset.b+' ';sugs(i);sync()}
-if(b.dataset.v!=null){const i=b.parentElement.dataset.for;$(i).value=b.dataset.v;noSug();if(i==='mains'||i==='cross')sugs(i);sync()}if(b.dataset.c){$('gripColor').value=b.dataset.c}
-if(b.id==='repeat'){const j=jobVals(jobs.find(x=>x.id===b.dataset.last)),v=vals();put({...v,...Object.fromEntries(['racket','mains','cross','tm','tc','unit','supply','gripSize','price','same'].map(k=>[k,j[k]]))});sync()}
+if(b.dataset.v!=null){const i=b.parentElement.dataset.for;$(i).value=b.dataset.v;noSug();sync()}if(b.dataset.c){$('gripColor').value=b.dataset.c}
+if(b.id==='repeat'){const j=jobVals(jobs.find(x=>x.id===b.dataset.last)),v=vals();put({...v,...Object.fromEntries(['racket','mains','gm','cross','gc','tm','tc','unit','supply','gripSize','price','same'].map(k=>[k,j[k]]))});sync()}
 if(b.id==='del'){const j=jobs.find(x=>x.id===editing);if(!j||busy)return;(async()=>{try{need();await db.doc('jobs/'+j.id).delete();$('form').close();toast('Registo apagado.',()=>saveJob(j.id,j).catch(e=>toast(errText(e))))}catch(e){toast(errText(e))}})()}});
 
-const card=j=>{const o=owed(j),hy=j.cross&&norm(j.cross)!==norm(j.mains),st=SEG.status.find(s=>s[0]===j.status)?.[1]||'';
-return`<article class="card"><button class="open" data-id="${esc(j.id)}"><span class="ten ${j.status==='ready'||j.status==='done'?j.status:'todo'}"><small>vert. / horiz.</small><b${(dec(j.tm)+dec(j.tc)).length>5?' class="s"':''}>${esc(dec(j.tm)||'–')} / ${esc(dec(j.tc)||'–')}</b><small>${esc(j.unit)}</small></span><span><h3>${esc(nameOf(j))}</h3><p>${esc(j.racket)}</p><p class="soft">${hy?`V: ${esc(j.mains||'–')}<br>H: ${esc(j.cross)}`:esc(j.mains||'Corda não indicada')}</p></span></button>
+const card=j=>{const o=owed(j),hy=hib(j),st=SEG.status.find(s=>s[0]===j.status)?.[1]||'';
+return`<article class="card"><button class="open" data-id="${esc(j.id)}"><span class="ten ${j.status==='ready'||j.status==='done'?j.status:'todo'}"><small>vert. / horiz.</small><b${(dec(j.tm)+dec(j.tc)).length>5?' class="s"':''}>${esc(dec(j.tm)||'–')} / ${esc(dec(j.tc)||'–')}</b><small>${esc(j.unit)}</small></span><span><h3>${esc(nameOf(j))}</h3><p>${esc(j.racket)}</p><p class="soft">${hy?`V: ${esc(corda(j,'mains')||'–')}<br>H: ${esc(corda(j,'cross'))}`:esc(corda(j,'mains')||'Corda não indicada')}</p></span></button>
 <div class="tags"><span>${st}</span><span class="soft">${esc(day(j.date))}</span>${j.supply==='client'?'<span>Cordas do cliente</span>':''}${j.grip?`<span><i class="dot" style="background:${COLORS[Object.keys(COLORS).find(k=>norm(k)===norm(j.gripColor))]||'transparent'}"></i>${j.grip==='grip'?'Grip':'Overgrip'} ${esc(String(j.gripColor||'').toLowerCase())}</span>`:''}<span>${o?'Falta '+eur(o):j.price==null?'Sem preço':'Pago '+eur(j.paid)+(j.method?' · '+esc(j.method):'')}</span></div>
 ${j.status!=='done'||o?`<div class="act">${j.status==='todo'?`<button class="go" data-st="ready" data-j="${esc(j.id)}">Marcar pronta</button>`:j.status==='ready'?`<button class="go" data-st="done" data-j="${esc(j.id)}">Entregue</button>`:''}${o?`<button data-pay="${esc(j.id)}">Receber ${eur(o)}</button>`:''}</div>`:''}</article>`};
 const render=()=>{document.body.dataset.view=view;$('h').textContent={raquetes:'Raquetes',clientes:'Clientes',contas:'Contas'}[view];for(const k of['raquetes','clientes','contas'])$('v-'+k).hidden=k!==view;document.querySelectorAll('nav [data-go]').forEach(b=>b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -236,7 +239,7 @@ if(!okJobs||!okClients)return;
 const todo=jobs.filter(j=>j.status==='todo').length,rd=jobs.filter(j=>j.status==='ready').length,due=jobs.reduce((s,j)=>s+owed(j),0);
 $('sum').textContent=jobs.length?`${todo} por fazer, ${rd} ${rd===1?'pronta':'prontas'} a entregar e ${eur(due)} por receber.`:'Sem limite de registos. Comece pela primeira raquete.';
 if(view==='raquetes'){$('filters').innerHTML=FIL.map(([k,t,f])=>`<button data-f="${k}" aria-pressed="${k===fil}">${t} (${jobs.filter(f).length})</button>`).join('');
-const q=norm($('q').value),a=jobs.filter(j=>q?norm([nameOf(j),j.racket,j.mains,j.cross,j.notes].join(' ')).includes(q):FIL.find(f=>f[0]===fil)[2](j)).sort(byDate);
+const q=norm($('q').value),a=jobs.filter(j=>q?norm([nameOf(j),j.racket,corda(j,'mains'),corda(j,'cross'),j.notes].join(' ')).includes(q):FIL.find(f=>f[0]===fil)[2](j)).sort(byDate);
 $('jobs').innerHTML=a.slice(0,max).map(card).join('')||`<div class="empty"><h2>${jobs.length?'Nada aqui':'Ainda não há raquetes'}</h2><p>${q?'Nenhum registo corresponde à procura.':jobs.length?'Não há raquetes neste filtro.':'Registe o cliente, a raquete, as cordas e a tensão. Na vez seguinte, basta repetir.'}</p>${jobs.length?'':'<button class="go" data-new>Registar a primeira raquete</button>'}</div>`;$('more').hidden=a.length<=max}
 if(view==='clientes'){const q=norm($('cq').value);$('clients').innerHTML=clients.filter(c=>norm(c.name+' '+c.phone).includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt')).map(c=>{const m=jobs.filter(j=>j.clientId===c.id).sort(byDate),o=m.reduce((s,j)=>s+owed(j),0);return`<button class="card" style="text-align:left;gap:2px" data-cl="${esc(c.id)}"><h3 style="font-size:23px">${esc(c.name)}</h3><span style="font-weight:500">${m.length} ${m.length===1?'raquete':'raquetes'}${m[0]?', última a '+esc(day(m[0].date)):''}</span>${c.phone?`<span class="soft">${esc(c.phone)}</span>`:''}${o?`<span>Falta ${eur(o)}</span>`:''}</button>`}).join('')||'<div class="empty"><h2>Sem clientes para mostrar</h2><p>Os clientes são criados quando regista uma raquete.</p></div>'}
 if(view==='contas'){const M=[];for(let i=5;i>=0;i--){const d=new Date;d.setDate(1);d.setMonth(d.getMonth()-i);const k=iso(d).slice(0,7);M.push({t:d.toLocaleDateString('pt-PT',{month:'short',year:'2-digit'}),k,v:jobs.filter(j=>String(j.paidAt).startsWith(k)).reduce((s,j)=>s+(Number(j.paid)||0),0)})}
@@ -246,7 +249,7 @@ ${Object.entries(by).map(([m,v])=>`<div class="top"><span>${esc(m)}</span><b>${e
 <h2>Por pagar</h2><div class="list">${D.map(card).join('')||'<p>Ninguém deve nada.</p>'}</div>${dl&&jobs.length?'<h2>Cópia de segurança</h2><p>Guarda todos os registos num ficheiro que abre no Excel ou no Numbers.</p><button id="csv">Guardar cópia</button>':''}`}};
 
 const openClient=(id,v)=>{const c=cl(id);if(!c)return;cid=id;$('cName').value=v?.[0]??c.name;$('cPhone').value=v?.[1]??c.phone??'';$('cNotes').value=v?.[2]??c.notes??'';$('ct').textContent=c.name;$('ce').hidden=true;const m=jobs.filter(j=>j.clientId===id).sort(byDate);
-$('hist').innerHTML=m.map(j=>`<button type="button" data-h="${esc(j.id)}"><b>${esc(j.racket)}</b>, ${esc(day(j.date))}<br>${esc(j.mains||'Corda não indicada')}${j.cross&&norm(j.cross)!==norm(j.mains)?' / '+esc(j.cross):''}, ${esc(dec(j.tm)||'–')}/${esc(dec(j.tc)||'–')} ${esc(j.unit)}${j.supply==='client'?', cordas do cliente':''}${j.grip?'<br>'+(j.grip==='grip'?'Grip ':'Overgrip ')+esc(String(j.gripColor||'').toLowerCase()):''}<br>${owed(j)?'Falta '+eur(owed(j)):j.price==null?'Sem preço':'Pago '+eur(j.paid)+(j.method?', '+esc(j.method):'')}</button>`).join('')||'<p>Sem raquetes registadas.</p>';$('cDel').hidden=!!m.length;if(!$('cd').open)$('cd').showModal()};
+$('hist').innerHTML=m.map(j=>`<button type="button" data-h="${esc(j.id)}"><b>${esc(j.racket)}</b>, ${esc(day(j.date))}<br>${esc(corda(j,'mains')||'Corda não indicada')}${hib(j)?' / '+esc(corda(j,'cross')):''}, ${esc(dec(j.tm)||'–')}/${esc(dec(j.tc)||'–')} ${esc(j.unit)}${j.supply==='client'?', cordas do cliente':''}${j.grip?'<br>'+(j.grip==='grip'?'Grip ':'Overgrip ')+esc(String(j.gripColor||'').toLowerCase()):''}<br>${owed(j)?'Falta '+eur(owed(j)):j.price==null?'Sem preço':'Pago '+eur(j.paid)+(j.method?', '+esc(j.method):'')}</button>`).join('')||'<p>Sem raquetes registadas.</p>';$('cDel').hidden=!!m.length;if(!$('cd').open)$('cd').showModal()};
 $('cf').onsubmit=async e=>{e.preventDefault();const c=cl(cid),name=$('cName').value.trim(),bad=t=>{$('ce').textContent=t;$('ce').hidden=false};if(!name)return bad('Falta o nome.');if(clients.some(x=>x.id!==cid&&norm(x.name)===norm(name)))return bad('Já existe um cliente com esse nome.');
 try{need();await db.doc('clients/'+cid).set({...strip(c),name,phone:$('cPhone').value.trim(),notes:$('cNotes').value.trim()});$('cd').close();toast('Cliente guardado.')}catch(x){bad(errText(x))}};
 $('cNew').onclick=()=>{const c=cl(cid);$('cd').close();openForm(null,{client:c.name})};
@@ -262,7 +265,7 @@ if(d.id)openForm(d.id);if(d.h){$('cd').close();openForm(d.h)}if(d.cl)openClient(
 if(d.st){const j=jobs.find(x=>x.id===d.j);b.disabled=true;await patch(j,{status:d.st},d.st==='ready'?'Marcada como pronta.':'Marcada como entregue.');b.disabled=false}
 if(d.pay){payId=d.pay;const j=jobs.find(x=>x.id===payId);$('pt').textContent=`Receber ${eur(owed(j))} de ${nameOf(j)}`;$('pm').innerHTML=SEG.method.slice(1).map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).join('');$('pay').showModal()}
 if(d.m){const j=jobs.find(x=>x.id===payId);$('pay').close();if(j)patch(j,{paid:j.price,method:d.m,paidAt:iso()},'Pagamento registado.')}
-if(b.id==='csv'){const c=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},L=o=>Object.fromEntries(SEG[o]),T=[['Data','Cliente','Telemóvel','Raquete','Corda vertical','Corda horizontal','Tensão vertical','Tensão horizontal','Unidade','Cordas fornecidas por','Fita','Cor da fita','Tamanho da pega','Preço','Quantia paga','Forma de pagamento','Estado','Notas'],...[...jobs].sort(byDate).map(j=>[j.date,nameOf(j),cl(j.clientId)?.phone,j.racket,j.mains,j.cross,dec(j.tm),dec(j.tc),j.unit,j.supply==='client'?'Cliente':'Encordoador',L('grip')[j.grip||''],j.gripColor,j.gripSize,dec(j.price),dec(j.paid),j.method,L('status')[j.status],j.notes])];
+if(b.id==='csv'){const c=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},L=o=>Object.fromEntries(SEG[o]),T=[['Data','Cliente','Telemóvel','Raquete','Corda vertical','Espessura vertical','Corda horizontal','Espessura horizontal','Tensão vertical','Tensão horizontal','Unidade','Cordas fornecidas por','Fita','Cor da fita','Tamanho da pega','Preço','Quantia paga','Forma de pagamento','Estado','Notas'],...[...jobs].sort(byDate).map(j=>[j.date,nameOf(j),cl(j.clientId)?.phone,j.racket,j.mains,j.gm,j.cross,j.gc,dec(j.tm),dec(j.tc),j.unit,j.supply==='client'?'Cliente':'Encordoador',L('grip')[j.grip||''],j.gripColor,j.gripSize,dec(j.price),dec(j.paid),j.method,L('status')[j.status],j.notes])];
 try{await dl.save({filename:'raquetes-'+iso()+'.csv',data:'\ufeff'+T.map(r=>r.map(c).join(';')).join('\r\n')})}catch{toast('A cópia não foi guardada.')}}});
 $('q').oninput=$('cq').oninput=()=>{max=60;render()};
 const route=()=>{const h=location.hash.slice(1);view=['raquetes','clientes','contas'].includes(h)?h:'raquetes';render();scrollTo(0,0)};addEventListener('hashchange',route);

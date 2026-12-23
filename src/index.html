@@ -104,9 +104,11 @@ section h2{font-size:28px;margin:8px 0}section h2:not(:first-child){margin-top:2
 <fieldset><legend>Cordas</legend>
 <svg class="court" id="live" viewBox="0 0 360 170" role="img" aria-label="Raquete com a tensão das cordas"></svg>
 <div class="stk" id="stk"><label class="f"><span id="smT">Tirar do stock</span><select id="sm"></select></label>
-<label class="f" id="umL"><span id="umT">Metros por raquete</span><input id="um" inputmode="decimal" autocomplete="off"></label>
+<div id="mL" style="display:grid;gap:12px"><div class="two"><label class="f">Cabeça (pol²)<input id="hs" inputmode="numeric" autocomplete="off" placeholder="100"></label><label class="f">Padrão<input id="pt" autocomplete="off" autocapitalize="none" placeholder="16x19"></label></div>
+<label class="f">Desperdício (%)<input id="ws" inputmode="decimal" autocomplete="off"></label><p id="mh" style="margin:0"></p></div>
+<label class="f" id="umL"><span id="umT">Metros gastos</span><input id="um" inputmode="decimal" autocomplete="off"></label>
 <label class="f" id="scL">Tirar do stock, horizontais<select id="sc"></select></label>
-<label class="f" id="ucL"><span id="ucT">Metros por raquete</span><input id="uc" inputmode="decimal" autocomplete="off"></label><p id="sh" role="status" style="margin:0;font-weight:600"></p></div>
+<label class="f" id="ucL"><span id="ucT">Metros gastos</span><input id="uc" inputmode="decimal" autocomplete="off"></label><p id="sh" role="status" style="margin:0;font-weight:600"></p></div>
 <label class="f"><span id="mainsT">Corda</span><input id="mains" autocomplete="off" autocapitalize="words" placeholder="Escolha a marca ou escreva"></label><div class="sug" data-for="mains"></div>
 <label class="f"><span id="gmT">Espessura (mm)</span><input id="gm" inputmode="decimal" autocomplete="off" placeholder="Por exemplo, 1.25"></label>
 <label class="chk"><input type="checkbox" id="same" checked>Mesma corda nas horizontais</label>
@@ -193,7 +195,7 @@ const CS={"Babolat":"RPM Blast|RPM Blast Rough|RPM Team|RPM Soft|RPM Dual|Pro Hu
 "Grapplesnake":"Tour Sniper|Game Changer|Tour M8|Alpha|Soldier|Aspera Triplum",
 "Diadem":"Solstice Power|Solstice Pro|Solstice Black|Elite XT|Impulse"};
 const full=o=>Object.entries(o).flatMap(([b,m])=>m.split('|').map(x=>b+' '+x)),RAL=full(CR),SAL=full(CS);
-const TEXT=['client','phone','racket','mains','gm','cross','gc','tm','tc','gripColor','gripSize','qty','date','notes','sm','um','sc','uc'];
+const TEXT=['client','phone','racket','mains','gm','cross','gc','tm','tc','gripColor','gripSize','qty','date','notes','hs','pt','ws','sm','um','sc','uc'];
 const FIL=[['now','Em curso',j=>j.status!=='done'],['owe','Por pagar',j=>due(j)],['done','Concluídas',j=>j.status==='done'&&isPaid(j)],['all','Todas',()=>true]];
 let db,dl,stock=[],sid=null,okStock=false,jobs=[],clients=[],view='raquetes',fil='now',max=60,editing=null,cid=null,payId=null,dateSet=false,busy=false,okJobs=false,okClients=false;
 const owed=j=>Math.max(0,Math.round(((Number(j.price)||0)-(Number(j.paid)||0))*100)/100);
@@ -241,15 +243,35 @@ const put=o=>{TEXT.forEach(k=>$(k).value=o[k]??'');$('same').checked=o.same!==fa
 const r2=n=>Math.round(n*100)/100,item=id=>stock.find(i=>i.id===id),gasto=(j,id)=>qt(j)*((j.sm===id?Number(j.um)||0:0)+(j.sc===id?Number(j.uc)||0:0));
 const usado=id=>r2(jobs.reduce((s,j)=>s+gasto(j,id),0)),rest=i=>r2((Number(i.start)||0)-usado(i.id)),low=i=>rest(i)<=(Number(i.low)||0);
 const un=(i,n)=>dec(n)+(i.type==='reel'?' m':n===1?' conjunto':' conjuntos'),sNome=i=>[i.name,i.gauge].filter(Boolean).join(' ');
-const porRaquete=(i,same)=>{const l=jobs.filter(j=>j.sm===i.id&&!!j.um&&!j.sc===same).sort(byDate)[0];return l?Number(l.um):(i.type==='reel'?12:1)/(same?1:2)};
+const porRaquete=(i,same)=>{const l=jobs.filter(j=>j.sm===i.id&&!!j.um&&!j.sc===same).sort(byDate).slice(0,5).map(j=>Number(j.um)).sort((a,b)=>a-b);return l.length?l[l.length>>1]:(i.type==='reel'?12:1)/(same?1:2)};
+// metros por raquete: soma do comprimento de cada corda numa cabeça oval, mais 2,5 cm por corda para a volta no aro
+// [modelo, cabeça em pol², padrão]; vale a primeira regra que servir. Modelos fora da lista ficam por preencher.
+const PADROES=[
+[/junior/],[/pure (aero|drive) 98/,98,'16x20'],[/pure drive 107/,107,'16x19'],[/pure (aero|drive)/,100,'16x19'],[/pure strike 97/,97,'16x20'],[/pure strike 98/,98],[/pure strike tour/,98,'18x20'],[/pure strike (100|team|lite)/,100,'16x19'],[/evo drive lite/,104,'16x17'],[/evo drive tour/],[/evo (drive|aero|strike)/,102,'16x19'],[/boost (aero|strike)/,102,'16x19'],[/boost drive/,105,'16x19'],
+[/speed pro/,100,'18x20'],[/speed tour/,97,'16x19'],[/speed team/,105,'16x19'],[/speed (mp|elite)/,100,'16x19'],[/extreme pro/,98,'16x19'],[/extreme team/,105,'16x19'],[/extreme (mp|elite)/,100,'16x19'],[/gravity tour/,98,'16x19'],[/gravity pro/,100,'18x20'],[/gravity mp/,100,'16x20'],[/gravity team/,104,'16x20'],[/radical tour/,98,'18x20'],[/radical team/,102,'16x19'],[/radical (mp|pro)/,98,'16x19'],[/boom pro/,98,'16x19'],[/boom mp/,100,'16x19'],[/boom team 2026/,107,'16x19'],[/prestige mp l/,99,'16x19'],[/prestige pro/,98,'18x20'],[/prestige tour/,95,'16x19'],[/instinct mp/,100,'16x19'],[/pwr 110/,110,'16x19'],[/pwr 115/,115,'16x19'],
+[/blade 98s/,98,'18x16'],[/blade (pro 100|100 pro)/,100,'16x20'],[/blade (pro )?98/,98],[/blade 100/,100,'16x19'],[/blade 104/,104,'16x19'],[/clash 100 pro/,100,'16x20'],[/clash 100/,100,'16x19'],[/clash 108/,108,'16x19'],[/ultra 99 pro/,99,'16x18'],[/ultra 100/,100,'16x19'],[/pro staff 97l?s/,97,'18x16'],[/pro staff 97/,97,'16x19'],[/pro staff team/,100,'16x19'],[/rf 01/,98,'16x19'],[/shift 99 pro/,99,'18x20'],[/shift 99/,99,'16x20'],[/burn 100/,100,'18x16'],
+[/ezone 100 ?sl/,100,'16x18'],[/ezone 110/,110,'16x18'],[/ezone 115/,115,'16x18'],[/ezone alpha/,100,'16x18'],[/ezone ace/,102,'16x19'],[/ezone 98/,98,'16x19'],[/ezone 100/,100,'16x19'],[/ezone 105/,105,'16x19'],[/vcore 95/,95,'16x20'],[/vcore 100d/,100,'16x20'],[/vcore 98/,98,'16x19'],[/vcore 100/,100,'16x19'],[/percept 97d/,97,'18x20'],[/percept 100d/,100,'18x19'],[/percept 97/,97,'16x19'],[/percept 100/,100,'16x19'],[/muse 98/,98,'16x18'],[/muse 100/,100,'16x18'],[/muse 107/,107,'16x18'],
+[/t-?fight 305s/,98,'18x19'],[/t-?fight 3(00|15)s/,98,'16x19'],[/t-?fight (270|285|300)/,100,'16x19'],[/tf-?40/,98],[/fire 260/,110,'16x19'],[/fire 305/,98,'16x19'],[/fire (270|285|300)/,100,'16x19'],
+[/cx 200 tour/,95,'16x19'],[/cx 200 os/,105,'16x19'],[/cx 200/,98,'16x19'],[/cx 400/,100,'16x19'],[/[sf]x [35]00 tour/,98,'16x19'],[/sx 300|fx 500/,100,'16x19'],[/fx 700/,107,'16x18'],
+[/prince tour 98/,98,'16x19'],[/prince tour 100p/,100,'18x20'],[/prince tour 100/,100,'16x18'],[/phantom 100/,100,'16x18'],[/o3 legacy 120/,120,'16x19'],[/beast 100|warrior 100/,100,'16x19'],[/warrior 107/,107,'16x19'],[/ripcord 98|ripstick 98/,98,'16x18'],[/ripstick 100/,100,'16x18'],[/ripcord (100|265|280|300)/,100,'16x19'],[/premier 105/,105,'16x18'],[/premier 110/,110,'16x18'],
+[/ki q\+ ?tour pro/,98,'18x20'],[/ki q\+ ?tour/,98,'16x19'],[/ki q\+ ?5x/],[/ki (q\+ ?)?5/,100,'16x20'],[/ki 10/,100,'16x19'],[/ki (q\+ ?)?15/,105,'16x19'],[/ki q\+ ?20/,110,'16x19'],[/ki q\+ ?30/,119,'16x19'],[/black ace pro/,97,'16x19'],[/black ace 105/,105,'16x19'],[/black ace/,100,'16x19'],
+[/c10 (pro|evo)/,98,'16x19'],[/v1 (classic|evo)/,102,'16x19'],[/v8 pro/,100,'18x20'],[/vostra v2/,115,'16x19'],[/vostra v3/,110,'16x19'],[/vostra v[58]/,100,'16x18'],[/vostra v10/,98,'16x19'],[/vostra 1 power/,115,'16x17'],
+[/whiteout/,98,'16x19'],[/blackout/,100,'16x19']];
+const padrao=t=>{const m=/^\s*(1\d|2[0-4])\s*[x×*/]\s*(1\d|2[0-4])\s*$/i.exec(t);return m?[Number(m[1]),Number(m[2])]:null};
+const modelo=nome=>{const n=norm(nome),j=n&&jobs.filter(x=>x.id!==editing&&x.hs&&x.pt&&norm(x.racket)===n).sort(byDate)[0];if(j)return[j.hs,j.pt];const m=PADROES.find(x=>x[0].test(n)),e=/\b(1\d)\s?x\s?(1\d|20)\b/.exec(n);return[m?.[1]||'',e?e[1]+'x'+e[2]:m?.[2]||'']};
+const cordas=(hs,pt)=>{const p=padrao(pt);if(!p||!(hs>=80&&hs<=140))return null;const a=Math.sqrt(hs*6.4516*1.33/Math.PI),b=a/1.33,l=(n,h)=>{let t=0;for(let i=0;i<n;i++)t+=2*h*Math.sqrt(1-(.85*(2*i/(n-1)-1))**2)+2.5;return t/100};return[l(p[0],a),l(p[1],b)]};
+const DESP=20,nQt=()=>Math.max(1,Number($('qty').value)||1),desp=()=>1+(num($('ws').value)||0)/100;
+// preenche a cabeça e o padrão do modelo (se look) e volta a calcular o gasto do serviço
+const medir=look=>{if(look){const [h,p]=modelo($('racket').value);$('hs').value=h;$('pt').value=p}const same=$('same').checked,c=cordas(num($('hs').value),$('pt').value);
+[['sm','um'],['sc','uc']].forEach(([k,u],x)=>{const i=item($(k).value);$(u).value=!i||(x&&same)?'':dec(Math.round(nQt()*(i.type!=='reel'?(same?1:.5):c?(same?c[0]+c[1]:c[x])*desp():same?12:6)*10)/10)})};
 const stockOpts=(...keep)=>'<option value="">Não descontar</option>'+stock.filter(i=>rest(i)>0||keep.includes(i.id)).sort((a,b)=>sNome(a).localeCompare(sNome(b),'pt')).map(i=>`<option value="${esc(i.id)}">${esc(sNome(i))} (${un(i,rest(i))})</option>`).join('');
-const stockUI=()=>{const same=$('same').checked,on=stock.length>0&&seg('supply')!=='client',a=item($('sm').value),b=same?null:item($('sc').value);$('stk').hidden=!on;$('smT').textContent=same?'Tirar do stock':'Tirar do stock, verticais';$('umL').hidden=!a;$('scL').hidden=same;$('ucL').hidden=!b;
-for(const [k,i] of [['umT',a],['ucT',b]])if(i)$(k).textContent=i.type==='reel'?'Metros por raquete':'Conjuntos por raquete';
-const old=jobs.find(j=>j.id===editing),n=Math.max(1,Number($('qty').value)||1),g={};for(const [i,k] of [[a,'um'],[b,'uc']])if(i)g[i.id]=(g[i.id]||0)+n*(num($(k).value)||0);
+const stockUI=()=>{const same=$('same').checked,on=stock.length>0&&seg('supply')!=='client',a=item($('sm').value),b=same?null:item($('sc').value);$('stk').hidden=!on;$('smT').textContent=same?'Tirar do stock':'Tirar do stock, verticais';$('umL').hidden=!a;const rolo=[a,b].some(i=>i?.type==='reel');$('mL').hidden=!rolo;if(rolo){const c=cordas(num($('hs').value),$('pt').value),w=num($('ws').value)||0,m=x=>dec(Math.round(x*10)/10)+' m';$('mh').textContent=c?`Uma raquete leva ${m(c[0])} nas verticais e ${m(c[1])} nas horizontais. Com ${dec(w)}% de desperdício são ${m((c[0]+c[1])*desp())}.`:'Escreva a cabeça e o padrão desta raquete para calcular os metros. Até lá, conta 12 m por raquete.'}$('scL').hidden=same;$('ucL').hidden=!b;
+for(const [k,i] of [['umT',a],['ucT',b]])if(i)$(k).textContent=(i.type==='reel'?'Metros gastos':'Conjuntos gastos')+(nQt()>1?` nas ${nQt()} raquetes`:'')+(i.type==='reel'?' (pode corrigir)':'');
+const old=jobs.find(j=>j.id===editing),n=Math.max(1,Number($('qty').value)||1),g={};for(const [i,k] of [[a,'um'],[b,'uc']])if(i)g[i.id]=(g[i.id]||0)+(num($(k).value)||0);
 $('sh').textContent=Object.entries(g).map(([id,v])=>{const i=item(id),f=r2(rest(i)+(old?gasto(old,id):0)-v);const dois=a&&b&&a!==b;return`${dois?i.name+': gasta':'Gasta'} ${un(i,r2(v))}${n>1?` nas ${n} raquetes`:''}, `+(f<0?`mas não chega: faltam ${un(i,-f)}.`:`ficam ${un(i,f)}.`)}).join(' ')};
-const pick=k=>{const i=item($(k).value),v=k==='sm',same=$('same').checked;$(v?'um':'uc').value=i?dec(porRaquete(i,same)):'';if(i){$(v?'mains':'cross').value=i.name;$(v?'gm':'gc').value=i.gauge||'';noSug()}};
-const jobVals=j=>({...j,client:nameOf(j),phone:'',qty:String(qt(j)),tm:dec(j.tm),tc:dec(j.tc),um:dec(j.um),uc:dec(j.uc),same:!hib(j)});
-const openForm=(id,v)=>{const j=jobs.find(x=>x.id===id),last=[...jobs].sort(byDate)[0];editing=id||null;dateSet=!!id;$('sm').innerHTML=stockOpts(j?.sm);$('sc').innerHTML=stockOpts(j?.sc);put({qty:'1',date:iso(),unit:last?.unit||'kg',...(j?jobVals(j):{}),...(v||{})});
+const pick=k=>{const i=item($(k).value),v=k==='sm';medir(!$('hs').value&&!$('pt').value);if(i){$(v?'mains':'cross').value=i.name;$(v?'gm':'gc').value=i.gauge||'';noSug()}};
+const jobVals=j=>({...j,client:nameOf(j),phone:'',qty:String(qt(j)),tm:dec(j.tm),tc:dec(j.tc),um:j.um?dec(r2(j.um*qt(j))):'',uc:j.uc?dec(r2(j.uc*qt(j))):'',ws:dec(j.ws??DESP),same:!hib(j)});
+const openForm=(id,v)=>{const j=jobs.find(x=>x.id===id),last=[...jobs].sort(byDate)[0];editing=id||null;dateSet=!!id;$('sm').innerHTML=stockOpts(j?.sm);$('sc').innerHTML=stockOpts(j?.sc);put({qty:'1',date:iso(),unit:last?.unit||'kg',ws:dec([...jobs].sort((a,b)=>(b.created||0)-(a.created||0)).find(x=>x.ws!=null)?.ws??DESP),...(j?jobVals(j):{}),...(v||{})});
 $('ft').textContent=id?'Editar raquete':'Nova raquete';$('del').hidden=!id;$('fe').hidden=true;noSug();sync();if(!$('form').open)$('form').showModal();$('ft').focus();$('form').scrollTop=0};
 
 const errText=e=>e?.code==='quota_exceeded'?'O espaço de registos está cheio.':e?.code==='invalid_argument'?'Não foi possível guardar. Confirme se foi convidado como Editor.':'Não foi possível guardar. Verifique a ligação e tente outra vez.';
@@ -264,22 +286,22 @@ if(!v.client.trim())return fail('Falta o nome do cliente.','client');if(!v.racke
 for(const [k,t] of [['tm','A tensão vertical'],['tc','A tensão horizontal']])if(v[k].trim()&&num(v[k])==null)return fail(t+' tem de ser um número.',k);
 if(!/^[1-9]\d?$/.test(v.qty.trim()))return fail('O número de raquetes tem de ser entre 1 e 99.','qty');
 const doStock=v.supply!=='client',ia=doStock&&item(v.sm),ib=doStock&&!v.same&&item(v.sc);
-for(const [i,k] of [[ia,'um'],[ib,'uc']])if(i&&!(num(v[k])>0))return fail(i.type==='reel'?'Escreva os metros gastos por raquete.':'Escreva os conjuntos gastos por raquete.',k);
+for(const [i,k] of [[ia,'um'],[ib,'uc']])if(i&&!(num(v[k])>0))return fail(i.type==='reel'?'Escreva os metros gastos.':'Escreva os conjuntos gastos.',k);
 if(!okJobs||!okClients||!okStock)return fail('Os registos ainda não abriram. Espere um momento e tente outra vez.');
 busy=true;$('save').disabled=true;$('save').textContent='A guardar…';
 try{need();let c=clients.find(x=>norm(x.name)===norm(v.client));if(!c){c={id:db.collection('clients').doc().id,name:v.client.trim(),phone:v.phone.trim(),notes:'',created:Date.now()};await db.doc('clients/'+c.id).set(strip(c));if(!cl(c.id))clients.push(c)}
 const old=jobs.find(j=>j.id===editing),antes=new Map([ia,ib].filter(Boolean).map(i=>[i.id,old?gasto(old,i.id):0])),mains=v.mains.trim(),esp=x=>x.trim().replace(',','.'),gm=esp(v.gm);
 const id=editing||db.collection('jobs').doc().id;
-await saveJob(id,{...(old||{created:Date.now(),status:'todo',price:null,paid:null,method:'',paidAt:null}),clientId:c.id,clientName:c.name,racket:v.racket.trim(),mains,gm,cross:v.same?mains:v.cross.trim(),gc:v.same?gm:esp(v.gc),tm:num(v.tm),tc:num(v.tc),unit:v.unit,supply:v.supply,grip:v.grip,gripColor:v.grip?v.gripColor.trim():'',gripSize:v.gripSize,qty:Number(v.qty),sm:ia?ia.id:'',um:ia?num(v.um):null,sc:ib?ib.id:'',uc:ib?num(v.uc):null,date:(dateSet&&v.date)||iso(),notes:v.notes.trim()});
+await saveJob(id,{...(old||{created:Date.now(),status:'todo',price:null,paid:null,method:'',paidAt:null}),clientId:c.id,clientName:c.name,racket:v.racket.trim(),mains,gm,cross:v.same?mains:v.cross.trim(),gc:v.same?gm:esp(v.gc),tm:num(v.tm),tc:num(v.tc),unit:v.unit,supply:v.supply,grip:v.grip,gripColor:v.grip?v.gripColor.trim():'',gripSize:v.gripSize,qty:Number(v.qty),sm:ia?ia.id:'',um:ia?num(v.um)/Number(v.qty):null,sc:ib?ib.id:'',uc:ib?num(v.uc)/Number(v.qty):null,...(ia?.type==='reel'||ib?.type==='reel'?{hs:num(v.hs),pt:padrao(v.pt)?.join('x')||'',ws:num(v.ws)||0}:{}),date:(dateSet&&v.date)||iso(),notes:v.notes.trim()});
 $('form').close();toast(editing?'Alterações guardadas.':'Raquete registada.');editing=null;
 const novo=jobs.find(j=>j.id===id),av=[...antes].filter(([k,g])=>novo&&gasto(novo,k)>g&&low(item(k))).map(([k])=>{const i=item(k),n=rest(i);return n>0?`Restam ${un(i,n)} de ${sNome(i)}.`:`Acabou ${sNome(i)}.`});if(av.length){$('wp').textContent=av.join(' ');$('warn').showModal();$('wt').focus()}}catch(e){fail(errText(e))}finally{busy=false;$('save').disabled=false;$('save').textContent='Guardar'}};
-$('jf').addEventListener('input',e=>{if(e.target.id==='date')dateSet=true;if(e.target.id==='sm'||e.target.id==='sc')pick(e.target.id);if(e.target.id==='same'){const i=item($('sm').value);if(i)$('um').value=dec(porRaquete(i,e.target.checked));if(e.target.checked)$('sc').value=$('uc').value=''}if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id);sync()});
+$('jf').addEventListener('input',e=>{if(e.target.id==='date')dateSet=true;if(e.target.id==='sm'||e.target.id==='sc')pick(e.target.id);if(e.target.id==='same'){if(e.target.checked)$('sc').value='';medir()}if(e.target.id==='racket')medir(true);if(['hs','pt','ws','qty'].includes(e.target.id))medir();if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id);sync()});
 $('jf').addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea')){noSug();if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id)}});
 $('jf').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.preventDefault()});
-$('jf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b){const i=b.parentElement.dataset.for;$(i).value=b.dataset.b+' ';sugs(i);sync()}
-if(b.dataset.v!=null){const i=b.parentElement.dataset.for;$(i).value=b.dataset.v;noSug();sync()}if(b.dataset.q){$('qty').value=Math.min(99,Math.max(1,(parseInt($('qty').value,10)||1)+Number(b.dataset.q)));sync()}
+$('jf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b){const i=b.parentElement.dataset.for;$(i).value=b.dataset.b+' ';if(i==='racket')medir(true);sugs(i);sync()}
+if(b.dataset.v!=null){const i=b.parentElement.dataset.for;$(i).value=b.dataset.v;if(i==='racket')medir(true);noSug();sync()}if(b.dataset.q){$('qty').value=Math.min(99,Math.max(1,(parseInt($('qty').value,10)||1)+Number(b.dataset.q)));medir();sync()}
 if(b.dataset.c){$('gripColor').value=b.dataset.c}
-if(b.id==='repeat'){const j=jobVals(jobs.find(x=>x.id===b.dataset.last)),v=vals();for(const [k,u] of [['sm','um'],['sc','uc']])if(![...$(k).options].some(o=>o.value===j[k]))j[k]=j[u]='';put({...v,...Object.fromEntries(['racket','mains','gm','cross','gc','tm','tc','unit','supply','gripSize','sm','um','sc','uc','same'].map(k=>[k,j[k]]))});sync()}
+if(b.id==='repeat'){const j=jobVals(jobs.find(x=>x.id===b.dataset.last)),v=vals();for(const [k,u] of [['sm','um'],['sc','uc']])if(![...$(k).options].some(o=>o.value===j[k]))j[k]=j[u]='';put({...v,...Object.fromEntries(['racket','mains','gm','cross','gc','tm','tc','unit','supply','gripSize','sm','um','sc','uc','same'].map(k=>[k,j[k]]))});medir(true);sync()}
 if(b.id==='del'){const j=jobs.find(x=>x.id===editing);if(!j||busy)return;(async()=>{try{need();await db.doc('jobs/'+j.id).delete();$('form').close();toast('Registo apagado.',()=>saveJob(j.id,j).catch(e=>toast(errText(e))))}catch(e){toast(errText(e))}})()}});
 
 const steps=j=>{const n=Math.max(0,ST.indexOf(j.status)),p=isPaid(j),id=esc(j.id),dt=x=>x?`<small>${esc(day(x))}</small>`:'';

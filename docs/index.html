@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raquetes encordoadas</title>
+<meta name="claude:search" content="Aplicação para quem encordoa raquetes: regista clientes, raquetes, cordas verticais e horizontais com a tensão de cada uma, fita da pega e pagamentos. Mostra o que está por fazer, por entregar e por pagar, com histórico por cliente e contas do mês. Feita para telemóvel, com as cores vivas dos campos de ténis: terra batida, azul de piso rápido e verde de relva. Também: registo de encordoamentos, racket stringing log, stringer app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--rg:light-dark(#cc4318,#b83a12);--us:light-dark(#1c5fc4,#1a55b0);--wi:light-dark(#23803a,#1d6d31);--clay:var(--rg);--bg:light-dark(#fff,#15110f);--card:color-mix(in srgb,var(--clay) 10%,var(--bg));--ink:light-dark(#25120b,#fbeee8);--soft:light-dark(#6d4a3d,#d0aa9b);--line:light-dark(#e3c4b7,#553428);--ball:#dcec3f;--link:light-dark(#9c3414,#ff9c78);--field:var(--bg)}
+body[data-view=clientes]{--clay:var(--us);--link:light-dark(#174fa5,#8fbcff);--line:light-dark(#b9cdec,#2f4469);--soft:light-dark(#455a7c,#a9bcd9)}body[data-view=contas]{--clay:var(--wi);--link:light-dark(#1a6a2f,#8fdca2);--line:light-dark(#b7d9bf,#2f5238);--soft:light-dark(#43634b,#a9ccb1)}
+body{--card:color-mix(in srgb,var(--clay) 10%,var(--bg))}
+.ten.todo{background:var(--rg)}.ten.ready{background:var(--us)}.ten.done{background:var(--wi)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 14px;background:var(--card);font-weight:600;cursor:pointer}
+button:disabled{opacity:.55}
+.go{background:var(--ball);color:#25120b}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+header{background:var(--clay);color:#fff;position:relative;overflow:hidden}
+header svg{position:absolute;right:-10px;top:-40px;height:260px;opacity:.95}
+.in{max-width:1080px;margin:auto;padding:18px 16px;position:relative}
+header .in{min-height:150px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+h1{font-size:36px}header p{margin:0;max-width:60%;font-weight:500}
+.top{display:flex;gap:10px;justify-content:space-between;align-items:center}
+input:not([type=radio],[type=checkbox]),select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:10px 12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:12px -16px;padding:2px 16px}
+.tabs button{flex:none}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px}
+.card{background:var(--card);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
+.open{all:unset;cursor:pointer;display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;box-sizing:border-box}
+.open:focus-visible{outline:3px solid var(--link);border-radius:8px}
+.ten{background:var(--clay);color:#fff;border-radius:10px;padding:8px 6px;text-align:center;align-self:start}
+.ten b{display:block;white-space:nowrap;font:700 27px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}.ten b.s{font-size:21px;line-height:30px}input[type=date]{-webkit-appearance:none;appearance:none}.ten small{font-size:13px;display:block}
+.open h3{font-size:23px}.open p{margin:2px 0;overflow-wrap:anywhere}.soft{color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;font-weight:600}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--soft);vertical-align:-1px;margin-right:5px}
+.act{display:flex;flex-wrap:wrap;gap:8px}.act button{flex:1 1 130px;background:var(--bg);border:1.5px solid var(--line)}.act .go{background:var(--ball);border-color:var(--ball)}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--line);z-index:5}
+nav div{max-width:640px;margin:auto;display:flex;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1 1 auto;padding:8px 6px;background:none;min-height:50px}
+nav [aria-current=page]{color:var(--link);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+nav .go{background:var(--ball)}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(100%,620px);max-width:100%;max-height:100%;height:fit-content;border-radius:16px}
+dialog::backdrop{background:#0009}
+@media(max-width:640px){dialog.full{width:100%;height:100%;border-radius:0;margin:0}}
+.bar{position:sticky;top:0;z-index:2;background:var(--clay);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar button{background:#0003;color:#fff}.bar h2{font-size:26px}
+.body{padding:16px;display:grid;gap:22px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:12px}legend{font:700 23px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;padding:0;margin-bottom:10px}
+label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:10px;font-weight:600}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:focus-visible+span{outline:3px solid var(--link);outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}.chk input{width:24px;height:24px;accent-color:var(--clay)}
+.sug{display:flex;flex-wrap:wrap;gap:6px}.sug{max-height:236px;overflow-y:auto;overscroll-behavior:contain}.sug b{width:100%;font-size:14px}.sug:empty{display:none}.sug button{font-size:15px;padding:6px 12px;text-align:left}
+.court{background:var(--us);border:12px solid var(--wi);color:#fff;border-radius:14px;display:block;width:100%;height:auto}
+.foot{position:sticky;bottom:0;background:var(--bg);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1.5px solid var(--line);display:flex;gap:10px}.foot .go{flex:1;min-height:52px;font-size:18px}
+.err{color:var(--link);font-weight:600;margin:0}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 26px}.big div{background:var(--card);border-radius:14px;padding:14px}.big .num{font-size:40px;display:block}
+.row{display:grid;grid-template-columns:90px minmax(0,1fr) 80px;gap:10px;align-items:center;margin:8px 0}.row i{display:block;height:22px;background:var(--clay);border-radius:4px}.row b{text-align:right}
+section h2{font-size:28px;margin:8px 0}section h2:not(:first-child){margin-top:28px}
+.empty{text-align:center;padding:36px 10px;display:grid;gap:12px;justify-items:center}.empty p{margin:0;max-width:36ch}
+.hist{display:grid;gap:8px}.hist button{text-align:left;font-weight:500}
+#toast{position:fixed;left:50%;bottom:90px;translate:-50%;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9;width:max-content;max-width:calc(100% - 32px);min-height:48px}#toast button{background:var(--ball);color:#25120b}
+</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Raquetes"><meta name="theme-color" content="#cc4318"><meta name="robots" content="noindex"></head><body>
+<header><svg viewBox="0 0 200 260" aria-hidden="true"><g transform="rotate(24 100 110)" id="hero"></g></svg>
+<div class="in"><div class="top"><h1 id="h">Raquetes</h1></div><p id="sum">A abrir os registos…</p></div></header>
+<main class="in">
+<p id="note" class="err" role="status" hidden></p>
+<section id="v-raquetes"><input id="q" type="search" placeholder="Procurar cliente, raquete ou corda" aria-label="Procurar">
+<div class="tabs" id="filters"></div><div class="list" id="jobs"></div><p style="text-align:center"><button id="more" hidden>Mostrar mais</button></p></section>
+<section id="v-clientes" hidden><input id="cq" type="search" placeholder="Procurar cliente" aria-label="Procurar cliente"><div class="list" id="clients" style="margin-top:14px"></div></section>
+<section id="v-contas" hidden></section>
+</main>
+<nav aria-label="Principal"><div><button data-go="raquetes">Raquetes</button><button data-go="clientes">Clientes</button><button data-go="contas">Contas</button><button class="go" id="new">+ Nova</button></div></nav>
+
+<dialog id="form" class="full" aria-labelledby="ft"><form id="jf" novalidate>
+<div class="bar"><h2 id="ft">Nova raquete</h2><button type="button" data-close>Cancelar</button></div>
+<div class="body">
+<fieldset><legend>Cliente e raquete</legend>
+<label class="f">Nome do cliente<input id="client" autocomplete="off" autocapitalize="words"></label><div class="sug" data-for="client"></div>
+<label class="f" id="phoneL">Telemóvel (opcional)<input id="phone" type="tel" autocomplete="off"></label>
+<label class="f">Raquete<input id="racket" autocomplete="off" autocapitalize="words" placeholder="Escolha a marca ou escreva"></label><div class="sug" data-for="racket"></div>
+<button type="button" id="repeat" class="go" hidden></button></fieldset>
+<fieldset><legend>Cordas</legend>
+<svg class="court" id="live" viewBox="0 0 360 170" role="img" aria-label="Raquete com a tensão das cordas"></svg>
+<label class="f"><span id="mainsT">Corda</span><input id="mains" autocomplete="off" autocapitalize="words" placeholder="Escolha a marca ou escreva"></label><div class="sug" data-for="mains"></div>
+<label class="chk"><input type="checkbox" id="same" checked>Mesma corda nas horizontais</label>
+<label class="f" id="crossL">Corda horizontal<input id="cross" autocomplete="off" autocapitalize="words"></label><div class="sug" data-for="cross"></div>
+<div class="two"><label class="f">Tensão vertical<input id="tm" inputmode="decimal" autocomplete="off"></label><label class="f">Tensão horizontal<input id="tc" inputmode="decimal" autocomplete="off"></label></div>
+<div class="seg" data-seg="unit" role="radiogroup" aria-label="Unidade da tensão"></div><p class="err" id="uh" hidden>Esse valor parece estar em libras.</p>
+<div><b>Quem forneceu as cordas?</b><div class="seg" data-seg="supply" role="radiogroup" aria-label="Quem forneceu as cordas" style="margin-top:6px"></div></div></fieldset>
+<fieldset><legend>Pega</legend><div class="seg" data-seg="grip" role="radiogroup" aria-label="Levou fita"></div>
+<div id="gripC"><label class="f">Cor da fita<input id="gripColor" autocomplete="off"></label><div class="sug" id="colors" style="margin-top:8px"></div></div>
+<label class="f">Tamanho da pega (opcional)<select id="gripSize"><option value="">Não indicado</option><option>L0</option><option>L1</option><option>L2</option><option>L3</option><option>L4</option><option>L5</option></select></label></fieldset>
+<fieldset><legend>Pagamento</legend>
+<div class="two"><label class="f">Preço (€)<input id="price" inputmode="decimal" autocomplete="off"></label><label class="f">Quantia paga (€)<input id="paid" inputmode="decimal" autocomplete="off"></label></div>
+<div class="seg" data-seg="method" role="radiogroup" aria-label="Forma de pagamento"></div></fieldset>
+<fieldset><legend>Estado</legend><div class="seg" data-seg="status" role="radiogroup" aria-label="Estado"></div>
+<label class="f">Recebida em<input id="date" type="date"></label>
+<label class="f">Notas<textarea id="notes" rows="3"></textarea></label></fieldset>
+<button type="button" id="del" hidden>Apagar este registo</button>
+<p class="err" id="fe" role="alert" hidden></p></div>
+<div class="foot"><button class="go" id="save">Guardar</button></div></form></dialog>
+
+<dialog id="cd" class="full" aria-labelledby="ct"><form id="cf" novalidate><div class="bar"><h2 id="ct">Cliente</h2><button type="button" data-close>Fechar</button></div>
+<div class="body"><fieldset><label class="f">Nome<input id="cName" autocomplete="off"></label><label class="f">Telemóvel<input id="cPhone" type="tel" autocomplete="off"></label><label class="f">Notas<textarea id="cNotes" rows="2"></textarea></label></fieldset>
+<button type="button" id="cNew">+ Nova raquete deste cliente</button><div><h2 style="font-size:23px;margin-bottom:10px">Histórico</h2><div class="hist" id="hist"></div></div>
+<button type="button" id="cDel" hidden>Apagar cliente</button><p class="err" id="ce" role="alert" hidden></p></div>
+<div class="foot"><button class="go">Guardar cliente</button></div></form></dialog>
+
+<dialog id="pay" aria-labelledby="pt"><div class="body"><h2 id="pt"></h2><div class="act" id="pm"></div><button type="button" data-close>Cancelar</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="install" class="in" hidden><p style="margin:0;background:var(--ball);color:#25120b;border-radius:12px;padding:14px;font-weight:600">Antes de começar: no Safari, toque em Partilhar e depois em “Adicionar ao ecrã principal”. Abra sempre a aplicação por esse ícone, porque os registos feitos aqui no Safari não aparecem lá.</p></div>
+<input type="file" id="bkfile" accept=".json,application/json" hidden>
+<script>
+// Base de dados no próprio aparelho (IndexedDB), com a mesma interface usada pela página.
+{const $=i=>document.getElementById(i),T=['clients','jobs'],L=[];
+const open=new Promise((ok,no)=>{const r=indexedDB.open('raquetes',1);r.onupgradeneeded=()=>T.forEach(t=>r.result.createObjectStore(t));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const err=e=>({code:e?.code==='invalid_argument'?e.code:e?.name==='QuotaExceededError'?'quota_exceeded':'unavailable'});
+const run=async(t,mode,fn)=>{const d=await open;return new Promise((ok,no)=>{const x=d.transaction(t,mode);let out;x.oncomplete=()=>ok(out);x.onerror=x.onabort=()=>no(err(x.error));fn(x,v=>out=v)})};
+const all=t=>run(t,'readonly',(x,out)=>{const r=[],c=x.objectStore(t).openCursor();c.onsuccess=()=>{const k=c.result;if(k){r.push({id:k.key,data:k.value});k.continue()}else out(r)}});
+const ch='BroadcastChannel'in window?new BroadcastChannel('raquetes'):null;
+const fire=async(t,far)=>{const r=await all(t),q={docs:r.map(o=>({id:o.id,exists:true,data:()=>o.data})),metadata:{fromCache:false}};L.filter(l=>l.t===t).forEach(l=>l.f(q));if(!far)ch?.postMessage(t)};
+if(ch)ch.onmessage=e=>T.includes(e.data)&&fire(e.data,true);
+const doc=p=>{const[t,id]=p.split('/');return{id,
+set:async o=>{await run(t,'readwrite',x=>x.objectStore(t).put(o,id));await fire(t)},
+update:async o=>{let miss=false;await run(t,'readwrite',x=>{const s=x.objectStore(t),g=s.get(id);g.onsuccess=()=>{if(g.result)s.put({...g.result,...o},id);else miss=true}});if(miss)throw{code:'invalid_argument'};await fire(t)},
+delete:async()=>{await run(t,'readwrite',x=>x.objectStore(t).delete(id));await fire(t)}}};
+const uid=()=>Date.now().toString(36)+[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const db={doc,collection:t=>({doc:()=>doc(t+'/'+uid()),onSnapshot:(f,e)=>{L.push({t,f});fire(t,true).catch(e)}})};
+const save=async({filename,data,type='text/csv'})=>{const f=new File([data],filename,{type});if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]});const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+window.claude={use:async k=>k==='db'?(await open,db):k==='downloads'?{save}:null};
+const KEY='ultimaCopia',msg=t=>{const m=$('bkmsg');if(m)m.textContent=t};
+window.lastCopy=()=>{const v=Number(localStorage.getItem(KEY));return v?'Última cópia: '+new Date(v).toLocaleDateString('pt-PT')+'.':'Ainda não fez nenhuma cópia.'};
+document.addEventListener('click',async e=>{const id=e.target.closest('button')?.id;
+if(id==='bksave'){try{const o={app:'raquetes',version:1,saved:new Date().toISOString()};for(const t of T)o[t]=await all(t);await save({filename:'copia-raquetes-'+new Date().toLocaleDateString('sv')+'.json',data:JSON.stringify(o),type:'application/json'});localStorage.setItem(KEY,Date.now());msg('Cópia criada.')}catch(x){msg(x?.name==='AbortError'?'A cópia não foi guardada.':'Não foi possível criar a cópia.')}}
+if(id==='bkload')$('bkfile').click()});
+$('bkfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text()),good=a=>Array.isArray(a)&&a.every(r=>r&&typeof r.id==='string'&&/^[\w-]{1,80}$/.test(r.id)&&r.data&&typeof r.data==='object'&&!Array.isArray(r.data));
+if(o.app!=='raquetes'||!T.every(t=>good(o[t])))throw 0;
+await run(T,'readwrite',x=>T.forEach(t=>o[t].forEach(r=>x.objectStore(t).put(r.data,r.id))));for(const t of T)await fire(t);msg(`Cópia reposta: ${o.jobs.length} raquetes e ${o.clients.length} clientes.`)}catch{msg('Este ficheiro não é uma cópia desta aplicação. Nada foi alterado.')}};
+const ios=/iPhone|iPad/.test(navigator.userAgent),alone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+$('install').hidden=!ios||alone;document.querySelector('header').after($('install'));
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s|€/g,'').replace(',','.'));return Number.isFinite(n)&&n>=0?Math.round(n*100)/100:null};
+const dec=n=>n==null?'':String(n).replace('.',','),eur=n=>(Number(n)||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR',minimumFractionDigits:(Number(n)||0)%1?2:0});
+const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=s=>/^\d{4}-\d\d-\d\d$/.test(s)?new Date(s+'T12:00').toLocaleDateString('pt-PT',{day:'numeric',month:'short',year:s.slice(0,4)===iso().slice(0,4)?undefined:'numeric'}):'';
+const SEG={unit:[['kg','kg'],['lb','libras (lb)']],supply:[['me','Eu'],['client','O cliente']],grip:[['','Sem fita'],['overgrip','Overgrip'],['grip','Grip de base']],method:[['','Por definir'],['Dinheiro','Dinheiro'],['MB Way','MB Way'],['Transferência','Transferência'],['Multibanco','Multibanco'],['Outro','Outro']],status:[['todo','Por fazer'],['ready','Pronta'],['done','Entregue']]};
+const COLORS={Branco:'#fff',Preto:'#161616',Azul:'#2566d8',Vermelho:'#d22',Verde:'#2a9a48',Amarelo:'#f4de2c',Laranja:'#f5821f',Rosa:'#f277b0',Roxo:'#7a3fc0',Cinzento:'#8d8d8d'};
+// marcas e modelos recolhidos em dezembro de 2026 (Tennis Warehouse, StringSpec, RacketHaus)
+const CR={"Babolat":"Pure Aero 2026|Pure Aero 98|Pure Aero Plus 2026|Pure Aero Team 2026|Pure Aero Lite 2026|Pure Aero Super Lite 2026|Pure Drive 2025|Pure Drive 98 2025|Pure Drive 107 2025|Pure Drive Plus 2025|Pure Drive Team 2025|Pure Drive Lite 2025|Pure Drive Super Lite 2025|Pure Drive Wimbledon 2026|Pure Strike 97|Pure Strike 100 2025|Pure Strike 100 16x20 2025|Pure Strike 98 16x19 2025|Pure Strike 98 18x20 2025|Pure Strike Team 2025|Pure Strike Lite 2025|Pure Strike Tour|Pure Strike VS|Evo Aero Lite 2026|Evo Aero Pink 2026|Evo Drive 2025|Evo Drive Tour 2025|Evo Drive Lite 2025|Boost Aero 2026|Boost Drive 2025|Pure Aero Junior 25|Pure Aero Junior 26|Pure Drive Junior 25|Pure Drive Junior 26|Pure Strike Junior 26",
+"Head":"Speed MP 2026|Speed MP L 2026|Speed MP UL 2026|Speed Pro 2026|Speed Tour 2026|Speed Team 2026|Speed Elite 2026|Speed Pro 2024|Speed Team 2024|Speed Power 2024|Speed MP Legend 2025|Speed Pro Legend 2025|Speed MP 2022|Speed Pro 2022|Extreme MP 2026|Extreme MP L 2026|Extreme MP UL 2026|Extreme MP XL 2026|Extreme Pro 2026|Extreme Elite 2026|Extreme MP 2024|Extreme Team 2024|Extreme Elite 2024|Extreme MP 2022|Extreme Team 2022|Gravity MP 2025|Gravity MP L 2025|Gravity MP XL 2025|Gravity Pro 2025|Gravity Tour 2025|Gravity Team 2025|Gravity Tour Zverev 2026|Gravity MP L Zverev 2026|Gravity MP 2023|Gravity Pro 2023|Radical MP 2025|Radical Pro 2025|Radical Team 2025|Radical Team L 2025|Radical Elite 2025|Radical MP 2023|Radical Pro 2023|Radical Team 2023|Graphene 360+ Radical MP|Graphene 360+ Radical Pro|Boom MP 2026|Boom MP L 2026|Boom MP UL 2026|Boom Pro 2026|Boom Team 2026|Boom MP 2024|Boom MP L 2024|Boom Pro 2024|Boom Team 2024|Prestige MP 2023|Prestige MP L 2023|Prestige Pro 2023|Prestige Tour 2023|Instinct MP 2025|Instinct Team 2025|Instinct Team L 2025|Instinct PWR 115 2025|PWR 110|PWR 115|Speed Junior 25|Boom Junior 25|Boom Junior 26|Gravity Junior 25|Gravity Junior 26|Extreme Junior 26",
+"Wilson":"Blade 98 16x19 v10|Blade 98 18x20 v10|Blade 98S v10|Blade 100 v10|Blade 100L v10|Blade 100UL v10|Blade 100 Pro v10|Blade 101 Team v10|Blade 104 v10|Blade Pro 98 16x19 v10|Blade Pro 98 18x20 v10|Clash 100 v3|Clash 100L v3|Clash 100UL v3|Clash 100 Pro v3|Clash Team 103 v3|Ultra 100 v5|Ultra 100L v5|Ultra 100UL v5|Ultra 99 Pro v5|Ultra Tour 98 v5|Ultra 95 QZ v5|Pro Staff 97 Classic|Pro Staff 97L Classic|Pro Staff 97UL Classic|Pro Staff Team Classic|Pro Staff 97L v14|RF 01|RF 01 Pro|RF 01 Future|RF 01 Future Lite|Shift 99|Burn 100S v6|Burn 100LS v6|Burn 100ULS v6|Intrigue SE|Blade Junior 25 v10|Blade Junior 26 v10|Clash Junior 26 v3|Ultra Junior 25 v5|Ultra Junior 26 v5",
+"Yonex":"EZONE 98 2025|EZONE 98 Tour 2025|EZONE 98+ 2025|EZONE 100 2025|EZONE 100L 2025|EZONE 100SL 2025|EZONE 100+ 2025|EZONE 105 2025|EZONE 110 2025|EZONE 115 2025|EZONE Ace|EZONE Alpha|EZONE Alpha L|EZONE Alpha SL|VCORE 95 2026|VCORE 98 2026|VCORE 98+ 2026|VCORE 98 Tour 2026|VCORE 100 2026|VCORE 100L 2026|VCORE 100D 2026|VCORE 100+ 2026|VCORE 98L|VCORE Alpha|Percept 97|Percept 97L|Percept 100|Percept 100L|Percept 100D|Percept Game|Muse 98|Muse 100|Muse 100L|Muse 100SL|Muse 107|EZONE Junior 24|EZONE Junior 25|EZONE Junior 26|VCORE Junior 25|VCORE Junior 26",
+"Tecnifibre":"TFight 255|TFight 270|TFight 285|TFight 300|TFight 300S|TFight 305S|TFight 315S|TF40 290 16x19|TF40 305 16x19|TF40 305 18x20|TF40 315 16x19|TF40 315 18x20|TF-X1 285 V2|TF-X1 300 V2|TF-X1 305 V2|Fire 255|Fire 260 OS|Fire 270|Fire 285|Fire 300|Fire 305",
+"Dunlop":"CX 200 2027|CX 200 LS 2027|CX 200 Tour 2027|CX 200 Tour 16x19|CX 400 2027|CX 400 Tour 2027|SX 300 2025|SX 300 LS 2025|SX 300 Lite 2025|SX 300 Tour 2025|SX 300 LTD 2026|FX 500|FX 500 LS|FX 500 Lite|FX 500 Super Lite|FX 500 Tour|FX 500 LTD 2026",
+"Prince":"Tour 98 2026|Tour 100 2026|Tour 100P 2026|Phantom 100X 2024|O3 Phantom 100X|O3 Legacy 105 2024|O3 Legacy 120 2024|Beast 100|Ripcord 265|Ripcord 280|Ripcord 300|Ripcord 98 XS|Ripstick 98|Ripstick 100|Synergy 98|Premier 105|Premier 110|Warrior 100|Warrior 107|Hydrogen Neon|Hydrogen Skulls",
+"ProKennex":"Ki 5 260|Ki 5 295|Ki 10 290|Ki 10 305|Ki 15 260|Ki 15 280|Ki 15 300|Ki Q+5|Ki Q+5 Light|Ki Q+5 Flair|Ki Q+5 Pro|Ki Q+5X Pro|Ki Q+15|Ki Q+15 Light|Ki Q+15 Pro|Ki Q+20|Ki Q+30|Ki Q+Tour|Ki Q+Tour Pro|Ki Black Ace 285|Ki Black Ace 300|Ki Black Ace 315|Ki Black Ace 105|Ki Black Ace Pro|Destiny FCS 265|Destiny FCS 290",
+"Volkl":"Icon C10 Pro|Icon C10 Evo|Icon V1 Classic|Icon V1 Evo|Icon V8 Pro|Vostra V1 Pro|Vostra V2|Vostra V3|Vostra V5|Vostra V8 285|Vostra V8 300|Vostra V8 315|Vostra V10 300|Vostra V10 320|Vostra 1 Power Arm|V-Sense 10 Mid|V-Feel 5",
+"Solinco":"Whiteout 98 290|Whiteout 98 305|Whiteout 98 305 18x20|Whiteout 98 305 XTD|Whiteout 290 V2|Whiteout 305 V2|Whiteout 305 18x20 V2|Whiteout 305 XTD V2|Blackout 100 285|Blackout 100 300|Blackout XTD+ 100|Blackout 300 V2|Blackout 300 XTD V2"};
+const CS={"Babolat":"RPM Blast|RPM Blast Rough|RPM Team|RPM Soft|RPM Dual|Pro Hurricane|Pro Hurricane Tour|Xcel|Xcel Power|Xalt|Addiction|Origin|M7|VS Touch|VS Natural Team Gut|Synthetic Gut|SG SpiralTek|Tonic + Natural Gut|Xplore",
+"Luxilon":"Alu Power|Alu Power Rough|Alu Power Soft|Alu Power Feel|Alu Power Vibe|4G|4G Rough|4G Soft|4G S|Element|Element Rough|Element Soft IR|Eco Power|Eco Spin|Smart|Savage|Adrenaline|Adrenaline Rough|Big Banger Original|Big Banger Rough|Big Banger Timo|M2 Plus|M2 Pro|Natural Gut",
+"Solinco":"Hyper-G|Hyper-G Soft|Hyper-G Round|Tour Bite|Tour Bite Soft|Tour Bite Diamond Rough|Confidential|Confidential Soft|Mach 10|Revolution|Outlast|Barb Wire|Vanquish|X-Natural",
+"Head":"Lynx|Lynx Tour|Lynx Touch|Hawk|Hawk Touch|Hawk Power|Hawk Rough|Sonic Pro|Sonic Pro Edge|Velocity MLT|Velocity MLT Power|Reflex MLT|RIP Control|Synthetic Gut|Synthetic Gut PPS|FXP|FXP Tour|Ultra Tour|PerfectControl",
+"Yonex":"Poly Tour Pro|Poly Tour Rev|Poly Tour Strike|Poly Tour Spin|Poly Tour Spin G|Poly Tour Fire|Poly Tour Drive|Poly Tour Air|Poly Tour Tough|Poly Tour Force|Rexis|Rexis Comfort|Rexis Speed|Dynawire",
+"Tecnifibre":"Black Code|Black Code 4S|Razor Code|Razor Soft|Razor Spin|Ice Code|Pro Red Code|Pro Red Code Wax|Ruff Code|X-One Biphase|NRG2|Triax|Multifeel|Multifeel Black|TGV|HDX Tour|XR3|E-Matrix|Duramix HD",
+"Wilson":"NXT|NXT Power|NXT Control|NXT Tour|NXT Duramax|Sensation|Sensation Control|Sensation Supreme|Revolve|Revolve Spin|Natural Gut|Synthetic Gut Power|Synthetic Gut Control|Synthetic Gut Extreme|Optimus|Enduro Pro|Enduro Tour|Red Alert|Ripspin",
+"Dunlop":"Explosive Bite|Explosive Tour|Explosive Speed|Explosive Synthetic|Explosive Poly Max|Black Widow|Iconic All|Iconic Speed|Iconic Touch|Ice|Silk|Hexy Fiber|DNA|Synthetic Gut",
+"Prince":"Synthetic Gut Duraflex|Synthetic Gut Multifilament|Premier Control|Premier Power|Premier Touch|Premier LT|Lightning XX|Lightning Pro|Tour XP|Tour XC|Tour XT|Tour XR|Tour XS|Tour|Vortex|Twisted|Beast XP|Diablo Prism",
+"Volkl":"Cyclone|Cyclone Tour|V-Torque|V-Torque Tour|V-Square|V-Star|V-Pro|Gripper|Power-Fiber II|Synthetic Gut",
+"Signum Pro":"Poly Plasma|Poly-Plasma Pure|Plasma HEXtreme|Tornado|Hyperion|Firestorm|Yellow Jacket|Poly Megaforce|Poly Speed Spin|X-Perience",
+"Kirschbaum":"Max Power|Max Power Rough|Pro Line Evolution|Pro Line I|Pro Line II|Pro Line X|Black Shark|Spiky Shark|Super Smash|Super Smash Spiky|Xplosive Speed|Flash|Helix|Competition|Touch Turbo|Touch Multifibre",
+"Gamma":"Moto|Moto Soft|Ocho|Ocho TNT|Ocho XP|Live Wire|Live Wire XP|TNT2|TNT2 Tour|TNT2 Touch|Professional|Professional Spin|IO|IO Soft|Jet|Asterisk|Asterisk Tour|Zo Tour|Zo Twist|Zo Verve|Synthetic Gut",
+"Isospeed":"Cream|Black Fire|Pyramid|Pulse|Control|Control Classic|Professional Classic|Energetic|Energetic Plus|Axon Mono|Axon Multi",
+"Pacific":"Poly Power Pro|Poly Force|Poly Force Xtreme|X Force|Power Line|Power Twist|PMX|Tough Gut|Prime Natural Gut|Classic Natural Gut|XCite",
+"MSV":"Focus-Hex|Focus-Hex Soft|Focus-Hex +38|Focus Evo|Co-Focus|Hepta-Twist",
+"Weiss Cannon":"Ultra Cable|Red Ghost|Scorpion|Silverstring|Turbotwist|Blue Rock N Power|Black 5 Edge|Mosquito Bite|MatchPower|Explosiv|6 Star",
+"Toroline":"O-Toro|O-Toro Snap|O-Toro Spin|O-Toro Tour|O-Toro Octa|Wasabi|Wasabi X|Caviar|Absolute|Super Toro|Snapper|Cash|Enso Pro|A5|Truffle X|Vamos",
+"ReString":"Zero|Sync|Vivo|Slap",
+"Grapplesnake":"Tour Sniper|Game Changer|Tour M8|Alpha|Soldier|Aspera Triplum",
+"Diadem":"Solstice Power|Solstice Pro|Solstice Black|Elite XT|Impulse"};
+const full=o=>Object.entries(o).flatMap(([b,m])=>m.split('|').map(x=>b+' '+x)),RAL=full(CR),SAL=full(CS),GAUGE=['1.15','1.20','1.25','1.30','1.35'];
+const TEXT=['client','phone','racket','mains','cross','tm','tc','gripColor','gripSize','price','paid','date','notes'];
+const FIL=[['now','Em curso',j=>j.status!=='done'],['owe','Por pagar',j=>owed(j)>0],['done','Entregues',j=>j.status==='done'],['all','Todas',()=>true]];
+let db,dl,jobs=[],clients=[],view='raquetes',fil='now',max=60,editing=null,cid=null,payId=null,dateSet=false,busy=false,okJobs=false,okClients=false;
+const owed=j=>Math.max(0,Math.round(((Number(j.price)||0)-(Number(j.paid)||0))*100)/100);
+const cl=id=>clients.find(c=>c.id===id),nameOf=j=>cl(j.clientId)?.name||j.clientName||'Sem nome';
+const byDate=(a,b)=>String(b.date).localeCompare(String(a.date))||(Number(b.created)||0)-(Number(a.created)||0);
+
+const seg=k=>document.querySelector(`input[name=${k}]:checked`)?.value??'',setSeg=(k,v)=>{const e=[...document.getElementsByName(k)].find(x=>x.value===v);if(e)e.checked=true};
+for(const e of document.querySelectorAll('[data-seg]')){const k=e.dataset.seg;e.innerHTML=SEG[k].map(([v,t],i)=>`<label><input type="radio" name="${k}" id="${k}-${i}" value="${v}"${i?'':' checked'}><span>${t}</span></label>`).join('')}
+$('colors').innerHTML=Object.entries(COLORS).map(([n,c])=>`<button type="button" data-c="${n}"><i class="dot" style="background:${c}"></i>${n}</button>`).join('');
+
+// raquete: elipse com as cordas recortadas
+const head=(cx,cy,rx,ry,id)=>{let s=`<clipPath id="${id}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath><path d="M${cx-rx*.62} ${cy+ry*.8}L${cx-7} ${cy+ry*1.5}V${cy+ry*2.6}H${cx+7}V${cy+ry*1.5}L${cx+rx*.62} ${cy+ry*.8}" fill="none" stroke="#25120b" stroke-width="7" stroke-linejoin="round"/><g clip-path="url(#${id})">`;
+for(let i=-7;i<=7;i++)s+=`<path d="M${cx+i*rx/7.6} ${cy-ry}V${cy+ry}" stroke="#fff" stroke-width="1.6"/>`;
+for(let i=-8;i<=8;i++)s+=`<path d="M${cx-rx} ${cy+i*ry/8.6}H${cx+rx}" stroke="#dcec3f" stroke-width="1.6"/>`;
+return s+`</g><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#25120b" stroke-width="8"/><ellipse cx="${cx}" cy="${cy}" rx="${rx+1}" ry="${ry+1}" fill="none" stroke="#fff" stroke-width="1.5"/>`};
+$('hero').innerHTML=head(100,95,62,80,'h1c');
+const live=()=>{const u=seg('unit'),m=$('tm').value.trim()||'–',c=$('tc').value.trim()||'–';
+$('live').innerHTML=head(180,82,52,66,'h2c')+`<g fill="#fff" font-family="Barlow,sans-serif" font-weight="600" font-size="14" text-anchor="middle"><text x="62" y="50">Verticais</text><text x="298" y="50">Horizontais</text><g font-family="Barlow Condensed,Arial Narrow,sans-serif" font-size="44"><text x="62" y="98">${esc(m.slice(0,5))}</text><text x="298" y="98" fill="#dcec3f">${esc(c.slice(0,5))}</text></g><text x="62" y="120">${u}</text><text x="298" y="120">${u}</text></g>`;
+$('uh').hidden=!(u==='kg'&&Math.max(num($('tm').value)||0,num($('tc').value)||0)>38)};
+
+const sync=()=>{const same=$('same').checked;$('crossL').hidden=same;document.querySelector('[data-for=cross]').hidden=same;$('mainsT').textContent=same?'Corda':'Corda vertical';$('gripC').hidden=!seg('grip');
+const n=norm($('client').value),c=clients.find(x=>norm(x.name)===n);$('phoneL').hidden=!n||!!c;
+const last=c&&!editing&&jobs.filter(j=>j.clientId===c.id&&(!$('racket').value.trim()||norm(j.racket)===norm($('racket').value))).sort(byDate)[0];
+const show=last&&!$('mains').value.trim();$('repeat').hidden=!show;if(show){$('repeat').dataset.last=last.id;$('repeat').textContent=`Repetir a última: ${last.racket}, ${last.mains||'corda não indicada'}, ${dec(last.tm)||'–'}/${dec(last.tc)||'–'} ${last.unit}`}live()};
+const uniq=a=>{const m=new Map;for(const x of a)if(x){const k=norm(x),o=m.get(k)||{t:x,n:0};o.n++;m.set(k,o)}return[...m.values()].sort((a,b)=>b.n-a.n).map(x=>x.t)};
+const sugs=id=>{const v=norm($(id).value),n=norm($('client').value),str=id==='mains'||id==='cross',cat=id==='racket'?CR:str?CS:null;let a=[],brands='',extra='';
+if(id==='client')a=v?clients.map(c=>c.name):uniq([...jobs].sort(byDate).slice(0,30).map(nameOf));
+if(id==='racket'){const mine=uniq(jobs.filter(j=>norm(nameOf(j))===n).map(j=>j.racket));a=v?[...mine,...uniq(jobs.map(j=>j.racket)),...RAL]:mine}
+if(str){const mine=uniq(jobs.flatMap(j=>[j.mains,j.cross]));a=v?[...mine,...SAL]:mine.slice(0,4);
+if(v&&SAL.some(x=>norm(x)===v))extra='<b>Espessura (mm)</b>'+GAUGE.map(g=>`<button type="button" data-v="${esc($(id).value.trim()+' '+g)}">${g}</button>`).join('')}
+const w=v.split(' '),seen=new Set([v]);a=a.filter(x=>{const k=norm(x);if(seen.has(k)||!w.every(t=>k.includes(t)))return false;seen.add(k);return true});
+if(cat&&!v)brands='<b>Marcas</b>'+Object.keys(cat).map(b=>`<button type="button" data-b="${esc(b)}">${esc(b)}</button>`).join('');
+const br=cat&&Object.keys(cat).find(b=>norm(b)===v),L=br?br.length+1:0;
+document.querySelector(`[data-for=${id}]`).innerHTML=extra+a.slice(0,cat?80:5).map(x=>`<button type="button" data-v="${esc(x)}">${esc(L&&norm(x).startsWith(v+' ')?x.slice(L):x)}</button>`).join('')+brands};
+const noSug=()=>document.querySelectorAll('[data-for]').forEach(e=>e.innerHTML='');
+
+const vals=()=>{const o={same:$('same').checked};TEXT.forEach(k=>o[k]=$(k).value);Object.keys(SEG).forEach(k=>o[k]=seg(k));return o};
+const put=o=>{TEXT.forEach(k=>$(k).value=o[k]??'');$('same').checked=o.same!==false;Object.keys(SEG).forEach(k=>setSeg(k,o[k]??SEG[k][0][0]))};
+const jobVals=j=>({...j,client:nameOf(j),phone:'',tm:dec(j.tm),tc:dec(j.tc),price:dec(j.price),paid:dec(j.paid),same:!j.cross||norm(j.cross)===norm(j.mains)});
+const openForm=(id,v)=>{const j=jobs.find(x=>x.id===id),last=[...jobs].sort(byDate)[0];editing=id||null;dateSet=!!id;put({date:iso(),unit:last?.unit||'kg',...(j?jobVals(j):{}),...(v||{})});
+$('ft').textContent=id?'Editar raquete':'Nova raquete';$('del').hidden=!id;$('fe').hidden=true;noSug();sync();if(!$('form').open)$('form').showModal();$('form').scrollTop=0};
+
+const errText=e=>e?.code==='quota_exceeded'?'O espaço de registos está cheio.':e?.code==='invalid_argument'?'Não foi possível guardar. Feche e volte a abrir a aplicação.':'Não foi possível guardar. Tente outra vez.';
+const need=()=>{if(!db)throw{code:'unavailable'}};
+const strip=({id,...d})=>d;
+const saveJob=async(id,d)=>{need();await db.doc('jobs/'+id).set(strip(d))};
+let tt;const toast=(t,fn)=>{const e=$('toast');e.textContent=t;if(fn){const b=document.createElement('button');b.textContent='Anular';b.onclick=()=>{e.hidden=true;fn()};e.append(b)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,fn?8000:3500)};
+const patch=async(j,p,msg)=>{const old={};for(const k in p)old[k]=j[k]??null;try{need();await db.doc('jobs/'+j.id).update(p);toast(msg,()=>db.doc('jobs/'+j.id).update(old).catch(e=>toast(errText(e))))}catch(e){toast(errText(e))}};
+
+$('jf').onsubmit=async ev=>{ev.preventDefault();if(busy)return;const v=vals(),fail=(t,id)=>{$('fe').textContent=t;$('fe').hidden=false;$('fe').scrollIntoView({block:'center'});if(id)$(id).focus()};
+if(!v.client.trim())return fail('Falta o nome do cliente.','client');if(!v.racket.trim())return fail('Falta a raquete.','racket');
+for(const [k,t] of [['tm','A tensão vertical'],['tc','A tensão horizontal'],['price','O preço'],['paid','A quantia paga']])if(v[k].trim()&&num(v[k])==null)return fail(t+' tem de ser um número.',k);
+if(!okJobs||!okClients)return fail('Os registos ainda não abriram. Espere um momento e tente outra vez.');
+busy=true;$('save').disabled=true;$('save').textContent='A guardar…';
+try{need();let c=clients.find(x=>norm(x.name)===norm(v.client));if(!c){c={id:db.collection('clients').doc().id,name:v.client.trim(),phone:v.phone.trim(),notes:'',created:Date.now()};await db.doc('clients/'+c.id).set(strip(c));if(!cl(c.id))clients.push(c)}
+const old=jobs.find(j=>j.id===editing),paid=num(v.paid),price=num(v.price)??paid,mains=v.mains.trim();
+const id=editing||db.collection('jobs').doc().id;
+await saveJob(id,{...(old||{created:Date.now()}),clientId:c.id,clientName:c.name,racket:v.racket.trim(),mains,cross:v.same?mains:v.cross.trim(),tm:num(v.tm),tc:num(v.tc),unit:v.unit,supply:v.supply,grip:v.grip,gripColor:v.grip?v.gripColor.trim():'',gripSize:v.gripSize,price,paid,method:v.method,status:v.status,date:(dateSet&&v.date)||iso(),notes:v.notes.trim(),paidAt:paid?(old?.paid===paid&&old?.paidAt||iso()):null});
+$('form').close();toast(editing?'Alterações guardadas.':'Raquete registada.');editing=null}catch(e){fail(errText(e))}finally{busy=false;$('save').disabled=false;$('save').textContent='Guardar'}};
+$('jf').addEventListener('input',e=>{if(e.target.id==='date')dateSet=true;if(e.target.name==='method'&&e.target.value&&!$('paid').value.trim())$('paid').value=$('price').value;if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id);sync()});
+$('jf').addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea')){noSug();if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id)}});
+$('jf').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.preventDefault()});
+$('jf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b){const i=b.parentElement.dataset.for;$(i).value=b.dataset.b+' ';sugs(i);sync()}
+if(b.dataset.v!=null){const i=b.parentElement.dataset.for;$(i).value=b.dataset.v;noSug();if(i==='mains'||i==='cross')sugs(i);sync()}if(b.dataset.c){$('gripColor').value=b.dataset.c}
+if(b.id==='repeat'){const j=jobVals(jobs.find(x=>x.id===b.dataset.last)),v=vals();put({...v,...Object.fromEntries(['racket','mains','cross','tm','tc','unit','supply','gripSize','price','same'].map(k=>[k,j[k]]))});sync()}
+if(b.id==='del'){const j=jobs.find(x=>x.id===editing);if(!j||busy)return;(async()=>{try{need();await db.doc('jobs/'+j.id).delete();$('form').close();toast('Registo apagado.',()=>saveJob(j.id,j).catch(e=>toast(errText(e))))}catch(e){toast(errText(e))}})()}});
+
+const card=j=>{const o=owed(j),hy=j.cross&&norm(j.cross)!==norm(j.mains),st=SEG.status.find(s=>s[0]===j.status)?.[1]||'';
+return`<article class="card"><button class="open" data-id="${esc(j.id)}"><span class="ten ${j.status==='ready'||j.status==='done'?j.status:'todo'}"><small>vert. / horiz.</small><b${(dec(j.tm)+dec(j.tc)).length>5?' class="s"':''}>${esc(dec(j.tm)||'–')} / ${esc(dec(j.tc)||'–')}</b><small>${esc(j.unit)}</small></span><span><h3>${esc(nameOf(j))}</h3><p>${esc(j.racket)}</p><p class="soft">${hy?`V: ${esc(j.mains||'–')}<br>H: ${esc(j.cross)}`:esc(j.mains||'Corda não indicada')}</p></span></button>
+<div class="tags"><span>${st}</span><span class="soft">${esc(day(j.date))}</span>${j.supply==='client'?'<span>Cordas do cliente</span>':''}${j.grip?`<span><i class="dot" style="background:${COLORS[Object.keys(COLORS).find(k=>norm(k)===norm(j.gripColor))]||'transparent'}"></i>${j.grip==='grip'?'Grip':'Overgrip'} ${esc(String(j.gripColor||'').toLowerCase())}</span>`:''}<span>${o?'Falta '+eur(o):j.price==null?'Sem preço':'Pago '+eur(j.paid)+(j.method?' · '+esc(j.method):'')}</span></div>
+${j.status!=='done'||o?`<div class="act">${j.status==='todo'?`<button class="go" data-st="ready" data-j="${esc(j.id)}">Marcar pronta</button>`:j.status==='ready'?`<button class="go" data-st="done" data-j="${esc(j.id)}">Entregue</button>`:''}${o?`<button data-pay="${esc(j.id)}">Receber ${eur(o)}</button>`:''}</div>`:''}</article>`};
+const render=()=>{document.body.dataset.view=view;$('h').textContent={raquetes:'Raquetes',clientes:'Clientes',contas:'Contas'}[view];for(const k of['raquetes','clientes','contas'])$('v-'+k).hidden=k!==view;document.querySelectorAll('nav [data-go]').forEach(b=>b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+if(!okJobs||!okClients)return;
+const todo=jobs.filter(j=>j.status==='todo').length,rd=jobs.filter(j=>j.status==='ready').length,due=jobs.reduce((s,j)=>s+owed(j),0);
+$('sum').textContent=jobs.length?`${todo} por fazer, ${rd} ${rd===1?'pronta':'prontas'} a entregar e ${eur(due)} por receber.`:'Sem limite de registos. Comece pela primeira raquete.';
+if(view==='raquetes'){$('filters').innerHTML=FIL.map(([k,t,f])=>`<button data-f="${k}" aria-pressed="${k===fil}">${t} (${jobs.filter(f).length})</button>`).join('');
+const q=norm($('q').value),a=jobs.filter(j=>q?norm([nameOf(j),j.racket,j.mains,j.cross,j.notes].join(' ')).includes(q):FIL.find(f=>f[0]===fil)[2](j)).sort(byDate);
+$('jobs').innerHTML=a.slice(0,max).map(card).join('')||`<div class="empty"><h2>${jobs.length?'Nada aqui':'Ainda não há raquetes'}</h2><p>${q?'Nenhum registo corresponde à procura.':jobs.length?'Não há raquetes neste filtro.':'Registe o cliente, a raquete, as cordas e a tensão. Na vez seguinte, basta repetir.'}</p>${jobs.length?'':'<button class="go" data-new>Registar a primeira raquete</button>'}</div>`;$('more').hidden=a.length<=max}
+if(view==='clientes'){const q=norm($('cq').value);$('clients').innerHTML=clients.filter(c=>norm(c.name+' '+c.phone).includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt')).map(c=>{const m=jobs.filter(j=>j.clientId===c.id).sort(byDate),o=m.reduce((s,j)=>s+owed(j),0);return`<button class="card" style="text-align:left;gap:2px" data-cl="${esc(c.id)}"><h3 style="font-size:23px">${esc(c.name)}</h3><span style="font-weight:500">${m.length} ${m.length===1?'raquete':'raquetes'}${m[0]?', última a '+esc(day(m[0].date)):''}</span>${c.phone?`<span class="soft">${esc(c.phone)}</span>`:''}${o?`<span>Falta ${eur(o)}</span>`:''}</button>`}).join('')||'<div class="empty"><h2>Sem clientes para mostrar</h2><p>Os clientes são criados quando regista uma raquete.</p></div>'}
+if(view==='contas'){const M=[];for(let i=5;i>=0;i--){const d=new Date;d.setDate(1);d.setMonth(d.getMonth()-i);const k=iso(d).slice(0,7);M.push({t:d.toLocaleDateString('pt-PT',{month:'short',year:'2-digit'}),k,v:jobs.filter(j=>String(j.paidAt).startsWith(k)).reduce((s,j)=>s+(Number(j.paid)||0),0)})}
+const top=Math.max(1,...M.map(m=>m.v)),k=M[5].k,by={};jobs.filter(j=>String(j.paidAt).startsWith(k)).forEach(j=>{const m=j.method||'Por definir';by[m]=(by[m]||0)+(Number(j.paid)||0)});const D=jobs.filter(j=>owed(j)).sort(byDate);
+$('v-contas').innerHTML=`<h2>Este mês</h2><div class="big"><div><b class="num">${eur(M[5].v)}</b>recebidos</div><div><b class="num">${jobs.filter(j=>String(j.date).startsWith(k)).length}</b>raquetes recebidas</div></div>
+${Object.entries(by).map(([m,v])=>`<div class="top"><span>${esc(m)}</span><b>${eur(v)}</b></div>`).join('')}<h2>Recebido por mês</h2>${M.map(m=>`<div class="row"><span>${esc(m.t)}</span><span><i style="width:${m.v/top*100}%"></i></span><b>${eur(m.v)}</b></div>`).join('')}
+<h2>Por pagar</h2><div class="list">${D.map(card).join('')||'<p>Ninguém deve nada.</p>'}</div>${dl&&jobs.length?'<h2>Excel</h2><p>Cria uma tabela com todos os registos para abrir no Excel ou no Numbers.</p><button id="csv">Exportar tabela</button>':''}<h2>Cópia de segurança</h2><p>Os registos estão só neste telemóvel. Guarde uma cópia no iCloud ou nos Ficheiros de vez em quando. ${lastCopy()}</p><div class="act"><button id="bksave" class="go">Guardar cópia</button><button id="bkload">Repor cópia</button></div><p id="bkmsg" role="status"></p>`}};
+
+const openClient=(id,v)=>{const c=cl(id);if(!c)return;cid=id;$('cName').value=v?.[0]??c.name;$('cPhone').value=v?.[1]??c.phone??'';$('cNotes').value=v?.[2]??c.notes??'';$('ct').textContent=c.name;$('ce').hidden=true;const m=jobs.filter(j=>j.clientId===id).sort(byDate);
+$('hist').innerHTML=m.map(j=>`<button type="button" data-h="${esc(j.id)}"><b>${esc(j.racket)}</b>, ${esc(day(j.date))}<br>${esc(j.mains||'Corda não indicada')}${j.cross&&norm(j.cross)!==norm(j.mains)?' / '+esc(j.cross):''}, ${esc(dec(j.tm)||'–')}/${esc(dec(j.tc)||'–')} ${esc(j.unit)}${j.supply==='client'?', cordas do cliente':''}${j.grip?'<br>'+(j.grip==='grip'?'Grip ':'Overgrip ')+esc(String(j.gripColor||'').toLowerCase()):''}<br>${owed(j)?'Falta '+eur(owed(j)):j.price==null?'Sem preço':'Pago '+eur(j.paid)+(j.method?', '+esc(j.method):'')}</button>`).join('')||'<p>Sem raquetes registadas.</p>';$('cDel').hidden=!!m.length;if(!$('cd').open)$('cd').showModal()};
+$('cf').onsubmit=async e=>{e.preventDefault();const c=cl(cid),name=$('cName').value.trim(),bad=t=>{$('ce').textContent=t;$('ce').hidden=false};if(!name)return bad('Falta o nome.');if(clients.some(x=>x.id!==cid&&norm(x.name)===norm(name)))return bad('Já existe um cliente com esse nome.');
+try{need();await db.doc('clients/'+cid).set({...strip(c),name,phone:$('cPhone').value.trim(),notes:$('cNotes').value.trim()});$('cd').close();toast('Cliente guardado.')}catch(x){bad(errText(x))}};
+$('cNew').onclick=()=>{const c=cl(cid);$('cd').close();openForm(null,{client:c.name})};
+$('cDel').onclick=async()=>{const c=cl(cid);try{need();await db.doc('clients/'+cid).delete();$('cd').close();toast('Cliente apagado.',()=>db.doc('clients/'+c.id).set(strip(c)).catch(e=>toast(errText(e))))}catch(e){toast(errText(e))}};
+
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if('close'in d)b.closest('dialog').close();
+if(d.go)location.hash=d.go;
+if(b.id==='new'||'new'in d)openForm();
+if(d.f){fil=d.f;max=60;$('q').value='';render()}
+if(b.id==='more'){max+=60;render()}
+if(d.id)openForm(d.id);if(d.h){$('cd').close();openForm(d.h)}if(d.cl)openClient(d.cl);
+if(d.st){const j=jobs.find(x=>x.id===d.j);b.disabled=true;await patch(j,{status:d.st},d.st==='ready'?'Marcada como pronta.':'Marcada como entregue.');b.disabled=false}
+if(d.pay){payId=d.pay;const j=jobs.find(x=>x.id===payId);$('pt').textContent=`Receber ${eur(owed(j))} de ${nameOf(j)}`;$('pm').innerHTML=SEG.method.slice(1).map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).join('');$('pay').showModal()}
+if(d.m){const j=jobs.find(x=>x.id===payId);$('pay').close();if(j)patch(j,{paid:j.price,method:d.m,paidAt:iso()},'Pagamento registado.')}
+if(b.id==='csv'){const c=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},L=o=>Object.fromEntries(SEG[o]),T=[['Data','Cliente','Telemóvel','Raquete','Corda vertical','Corda horizontal','Tensão vertical','Tensão horizontal','Unidade','Cordas fornecidas por','Fita','Cor da fita','Tamanho da pega','Preço','Quantia paga','Forma de pagamento','Estado','Notas'],...[...jobs].sort(byDate).map(j=>[j.date,nameOf(j),cl(j.clientId)?.phone,j.racket,j.mains,j.cross,dec(j.tm),dec(j.tc),j.unit,j.supply==='client'?'Cliente':'Encordoador',L('grip')[j.grip||''],j.gripColor,j.gripSize,dec(j.price),dec(j.paid),j.method,L('status')[j.status],j.notes])];
+try{await dl.save({filename:'raquetes-'+iso()+'.csv',data:'\ufeff'+T.map(r=>r.map(c).join(';')).join('\r\n')})}catch{toast('A cópia não foi guardada.')}}});
+$('q').oninput=$('cq').oninput=()=>{max=60;render()};
+const route=()=>{const h=location.hash.slice(1);view=['raquetes','clientes','contas'].includes(h)?h:'raquetes';render();scrollTo(0,0)};addEventListener('hashchange',route);
+
+const note=t=>{$('note').textContent=t;$('note').hidden=!t};
+let restore=null;const back=()=>{if(!okJobs||!okClients||!restore)return;const r=restore;restore=null;if(r.f&&(!r.id||jobs.some(j=>j.id===r.id))){openForm(r.id,r.f);dateSet=r.ds}else if(r.c)openClient(r.cid,r.c)};
+const start=async s=>{restore=s?.f||s?.c?s:null;route();
+const slow=setTimeout(()=>note('Ainda não foi possível abrir os registos. Feche e volte a abrir a aplicação.'),10000);
+db=await claude.use('db').catch(()=>null);
+if(!db){clearTimeout(slow);$('sum').textContent='Registos indisponíveis.';note('Para ver e guardar registos, inicie sessão no Claude com a conta que tem acesso a esta aplicação.');return}
+const dead=()=>{clearTimeout(slow);note('Os registos deixaram de responder. Feche e volte a abrir a aplicação.')};
+const live2=(n,set)=>db.collection(n).onSnapshot(q=>{set(q.docs.map(d=>({...d.data(),id:d.id})),q.metadata.fromCache);if(okJobs&&okClients){clearTimeout(slow);note('');render();back()}},dead);
+live2('clients',(a,c)=>{clients=a;okClients=okClients||!c});live2('jobs',(a,c)=>{jobs=a;okJobs=okJobs||!c});
+claude.use('downloads').then(d=>{dl=d;if(view==='contas')render()}).catch(()=>{});
+claude.use('user').then(async u=>{if(u&&await u.canEdit()===false)note('A sua conta só pode ver esta página. Peça ao dono que o convide como Editor para usar os registos.')}).catch(()=>{})};
+const hot=window.claude?.hot;hot?.snapshot(()=>$('form').open?{id:editing,f:vals(),ds:dateSet}:$('cd').open?{cid,c:[$('cName').value,$('cPhone').value,$('cNotes').value]}:{});
+if(window.claude?.use){if(hot?.ready)hot.ready(start);else start(hot?.data??{})}else{route();$('sum').textContent='Registos indisponíveis.';note('Abra esta página no Claude para usar os registos.')}
+}
+</script></body></html>

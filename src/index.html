@@ -25,8 +25,15 @@ header .in{min-height:150px;display:flex;flex-direction:column;justify-content:s
 h1{font-size:36px}header p{margin:0;max-width:60%;font-weight:500}
 .top{display:flex;gap:10px;justify-content:space-between;align-items:center}
 input:not([type=radio],[type=checkbox]),select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:10px 12px}
-.tabs{display:flex;gap:8px;overflow-x:auto;margin:12px -16px;padding:2px 16px}
-.tabs button{flex:none}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.tabs button{padding:6px 2px;font-size:14px;line-height:1.2}.tabs b{display:block;font-size:19px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+.steps button{position:relative;background:none;border-radius:8px;padding:0 0 2px;min-height:62px;display:grid;justify-items:center;align-content:start;gap:3px;font-size:13px;line-height:1.15;color:var(--soft)}
+.steps i{position:relative;z-index:1;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--soft);background:var(--bg);font:700 17px/1 Barlow,system-ui,sans-serif;color:#fff}
+.steps button+button::before{content:"";position:absolute;top:15px;right:50%;width:100%;height:3px;background:var(--line)}
+.steps .on{color:var(--ink)}.steps .on::before{background:var(--ink)!important}
+.steps .on i{border-color:transparent}.steps .s0 i{background:var(--rg)}.steps .s1.on i{background:var(--us)}.steps .s2.on i{background:var(--wi)}.steps .s3.on i{background:var(--ball);color:#25120b}
+.steps .cedo::before{background:var(--line)!important}.steps .due{color:var(--link)}.steps .due i{border-color:var(--link)}.steps small{font-size:13px;font-weight:500}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px}
 .card{background:var(--card);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
 .open{all:unset;cursor:pointer;display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;box-sizing:border-box}
@@ -43,6 +50,7 @@ nav button{flex:1 1 auto;padding:8px 6px;background:none;min-height:50px}
 nav [aria-current=page]{color:var(--link);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 nav .go{background:var(--ball)}
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(100%,620px);max-width:100%;max-height:100%;height:fit-content;border-radius:16px}
+dialog h2:focus{outline:none}
 dialog::backdrop{background:#0009}
 @media(max-width:640px){dialog.full{width:100%;height:100%;border-radius:0;margin:0}}
 .bar{position:sticky;top:0;z-index:2;background:var(--clay);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -81,7 +89,7 @@ section h2{font-size:28px;margin:8px 0}section h2:not(:first-child){margin-top:2
 <nav aria-label="Principal"><div><button data-go="raquetes">Raquetes</button><button data-go="clientes">Clientes</button><button data-go="contas">Contas</button><button class="go" id="new">+ Nova</button></div></nav>
 
 <dialog id="form" class="full" aria-labelledby="ft"><form id="jf" novalidate>
-<div class="bar"><h2 id="ft">Nova raquete</h2><button type="button" data-close>Cancelar</button></div>
+<div class="bar"><h2 id="ft" tabindex="-1">Nova raquete</h2><button type="button" data-close>Cancelar</button></div>
 <div class="body">
 <fieldset><legend>Cliente e raquete</legend>
 <label class="f">Nome do cliente<input id="client" autocomplete="off" autocapitalize="words"></label><div class="sug" data-for="client"></div>
@@ -101,24 +109,25 @@ section h2{font-size:28px;margin:8px 0}section h2:not(:first-child){margin-top:2
 <fieldset><legend>Pega</legend><div class="seg" data-seg="grip" role="radiogroup" aria-label="Levou fita"></div>
 <div id="gripC"><label class="f">Cor da fita<input id="gripColor" autocomplete="off"></label><div class="sug" id="colors" style="margin-top:8px"></div></div>
 <label class="f">Tamanho da pega (opcional)<select id="gripSize"><option value="">Não indicado</option><option>L0</option><option>L1</option><option>L2</option><option>L3</option><option>L4</option><option>L5</option></select></label></fieldset>
-<fieldset><legend>Quantidade e pagamento</legend>
+<fieldset><legend>Outros dados</legend>
 <label class="f" for="qty">Quantas raquetes entregou o cliente?</label><div class="qty"><button type="button" data-q="-1" aria-label="Menos uma raquete">−</button><input id="qty" inputmode="numeric" autocomplete="off"><button type="button" data-q="1" aria-label="Mais uma raquete">+</button></div>
-<div class="two"><label class="f"><span id="priceT">Preço (€)</span><input id="price" inputmode="decimal" autocomplete="off"></label><label class="f">Quantia paga (€)<input id="paid" inputmode="decimal" autocomplete="off"></label></div>
-<div class="seg" data-seg="method" role="radiogroup" aria-label="Forma de pagamento"></div></fieldset>
-<fieldset><legend>Estado</legend><div class="seg" data-seg="status" role="radiogroup" aria-label="Estado"></div>
 <label class="f">Recebida em<input id="date" type="date"></label>
 <label class="f">Notas<textarea id="notes" rows="3"></textarea></label></fieldset>
 <button type="button" id="del" hidden>Apagar este registo</button>
 <p class="err" id="fe" role="alert" hidden></p></div>
 <div class="foot"><button class="go" id="save">Guardar</button></div></form></dialog>
 
-<dialog id="cd" class="full" aria-labelledby="ct"><form id="cf" novalidate><div class="bar"><h2 id="ct">Cliente</h2><button type="button" data-close>Fechar</button></div>
+<dialog id="cd" class="full" aria-labelledby="ct"><form id="cf" novalidate><div class="bar"><h2 id="ct" tabindex="-1">Cliente</h2><button type="button" data-close>Fechar</button></div>
 <div class="body"><fieldset><label class="f">Nome<input id="cName" autocomplete="off"></label><label class="f">Telemóvel<input id="cPhone" type="tel" autocomplete="off"></label><label class="f">Notas<textarea id="cNotes" rows="2"></textarea></label></fieldset>
 <button type="button" id="cNew">+ Nova raquete deste cliente</button><div><h2 style="font-size:23px;margin-bottom:10px">Histórico</h2><div class="hist" id="hist"></div></div>
 <button type="button" id="cDel" hidden>Apagar cliente</button><p class="err" id="ce" role="alert" hidden></p></div>
 <div class="foot"><button class="go">Guardar cliente</button></div></form></dialog>
 
-<dialog id="pay" aria-labelledby="pt"><div class="body"><h2 id="pt"></h2><div class="act" id="pm"></div><button type="button" data-close>Cancelar</button></div></dialog>
+<dialog id="pay" aria-labelledby="pt"><form class="body" id="pf" novalidate><h2 id="pt" tabindex="-1"></h2><p id="pi" style="margin:-14px 0 0"></p>
+<label class="f">Quanto pagou o cliente, no total? (€)<input id="amount" inputmode="decimal" autocomplete="off"></label>
+<div class="seg" data-seg="method" role="radiogroup" aria-label="Forma de pagamento"></div>
+<p class="err" id="pe" role="alert" hidden></p>
+<button class="go" id="pok">Marcar como paga</button><button type="button" id="unpay" hidden>Voltar a pôr por pagar</button><button type="button" data-close>Cancelar</button></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 {
@@ -128,7 +137,8 @@ const num=v=>{const n=parseFloat(String(v??'').replace(/\s|€/g,'').replace(','
 const dec=n=>n==null?'':String(n).replace('.',','),eur=n=>(Number(n)||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR',minimumFractionDigits:(Number(n)||0)%1?2:0});
 const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const day=s=>/^\d{4}-\d\d-\d\d$/.test(s)?new Date(s+'T12:00').toLocaleDateString('pt-PT',{day:'numeric',month:'short',year:s.slice(0,4)===iso().slice(0,4)?undefined:'numeric'}):'';
-const SEG={unit:[['kg','kg'],['lb','libras (lb)']],supply:[['me','Eu'],['client','O cliente']],grip:[['','Sem fita'],['overgrip','Overgrip'],['grip','Grip de base']],method:[['','Por definir'],['Dinheiro','Dinheiro'],['MB Way','MB Way'],['Transferência','Transferência'],['Multibanco','Multibanco'],['Outro','Outro']],status:[['todo','Por fazer'],['ready','Pronta'],['done','Entregue']]};
+const SEG={unit:[['kg','kg'],['lb','libras (lb)']],supply:[['me','Eu'],['client','O cliente']],grip:[['','Sem fita'],['overgrip','Overgrip'],['grip','Grip de base']],method:[['','Por definir'],['Dinheiro','Dinheiro'],['MB Way','MB Way'],['Transferência','Transferência'],['Multibanco','Multibanco'],['Outro','Outro']]};
+const FORM=['unit','supply','grip'],ST=['todo','ready','done'],STN={todo:'Por fazer',ready:'Pronta',done:'Entregue'};
 const COLORS={Branco:'#fff',Preto:'#161616',Azul:'#2566d8',Vermelho:'#d22',Verde:'#2a9a48',Amarelo:'#f4de2c',Laranja:'#f5821f',Rosa:'#f277b0',Roxo:'#7a3fc0',Cinzento:'#8d8d8d'};
 // marcas e modelos recolhidos em dezembro de 2026 (Tennis Warehouse, StringSpec, RacketHaus)
 const CR={"Babolat":"Pure Aero 2026|Pure Aero 98|Pure Aero Plus 2026|Pure Aero Team 2026|Pure Aero Lite 2026|Pure Aero Super Lite 2026|Pure Drive 2025|Pure Drive 98 2025|Pure Drive 107 2025|Pure Drive Plus 2025|Pure Drive Team 2025|Pure Drive Lite 2025|Pure Drive Super Lite 2025|Pure Drive Wimbledon 2026|Pure Strike 97|Pure Strike 100 2025|Pure Strike 100 16x20 2025|Pure Strike 98 16x19 2025|Pure Strike 98 18x20 2025|Pure Strike Team 2025|Pure Strike Lite 2025|Pure Strike Tour|Pure Strike VS|Evo Aero Lite 2026|Evo Aero Pink 2026|Evo Drive 2025|Evo Drive Tour 2025|Evo Drive Lite 2025|Boost Aero 2026|Boost Drive 2025|Pure Aero Junior 25|Pure Aero Junior 26|Pure Drive Junior 25|Pure Drive Junior 26|Pure Strike Junior 26",
@@ -163,10 +173,13 @@ const CS={"Babolat":"RPM Blast|RPM Blast Rough|RPM Team|RPM Soft|RPM Dual|Pro Hu
 "Grapplesnake":"Tour Sniper|Game Changer|Tour M8|Alpha|Soldier|Aspera Triplum",
 "Diadem":"Solstice Power|Solstice Pro|Solstice Black|Elite XT|Impulse"};
 const full=o=>Object.entries(o).flatMap(([b,m])=>m.split('|').map(x=>b+' '+x)),RAL=full(CR),SAL=full(CS);
-const TEXT=['client','phone','racket','mains','gm','cross','gc','tm','tc','gripColor','gripSize','qty','price','paid','date','notes'];
-const FIL=[['now','Em curso',j=>j.status!=='done'],['owe','Por pagar',j=>owed(j)>0],['done','Entregues',j=>j.status==='done'],['all','Todas',()=>true]];
+const TEXT=['client','phone','racket','mains','gm','cross','gc','tm','tc','gripColor','gripSize','qty','date','notes'];
+const FIL=[['now','Em curso',j=>j.status!=='done'],['owe','Por pagar',j=>due(j)],['done','Concluídas',j=>j.status==='done'&&isPaid(j)],['all','Todas',()=>true]];
 let db,dl,jobs=[],clients=[],view='raquetes',fil='now',max=60,editing=null,cid=null,payId=null,dateSet=false,busy=false,okJobs=false,okClients=false;
 const owed=j=>Math.max(0,Math.round(((Number(j.price)||0)-(Number(j.paid)||0))*100)/100);
+// paga: tem valor e nada em falta; por pagar: já entregue e ainda não paga
+const isPaid=j=>j.price!=null&&!owed(j),due=j=>j.status==='done'&&!isPaid(j);
+const payText=j=>isPaid(j)?'Pago '+eur(j.paid)+(j.method?', '+esc(j.method):''):Number(j.paid)?`Já pagou ${eur(j.paid)}, falta ${eur(owed(j))}`:j.price!=null?'Por pagar: '+eur(j.price):'Por pagar';
 const cl=id=>clients.find(c=>c.id===id),nameOf=j=>cl(j.clientId)?.name||j.clientName||'Sem nome';
 const byDate=(a,b)=>String(b.date).localeCompare(String(a.date))||(Number(b.created)||0)-(Number(a.created)||0);
 
@@ -184,7 +197,7 @@ const live=()=>{const u=seg('unit'),m=$('tm').value.trim()||'–',c=$('tc').valu
 $('live').innerHTML=head(180,82,52,66,'h2c')+`<g fill="#fff" font-family="Barlow,sans-serif" font-weight="600" font-size="14" text-anchor="middle"><text x="62" y="50">Verticais</text><text x="298" y="50">Horizontais</text><g font-family="Barlow Condensed,Arial Narrow,sans-serif" font-size="44"><text x="62" y="98">${esc(m.slice(0,5))}</text><text x="298" y="98" fill="#dcec3f">${esc(c.slice(0,5))}</text></g><text x="62" y="120">${u}</text><text x="298" y="120">${u}</text></g>`;
 $('uh').hidden=!(u==='kg'&&Math.max(num($('tm').value)||0,num($('tc').value)||0)>38)};
 
-const sync=()=>{const same=$('same').checked;$('crossL').hidden=$('gcL').hidden=same;$('gmT').textContent=same?'Espessura (mm)':'Espessura vertical (mm)';document.querySelector('[data-for=cross]').hidden=same;$('mainsT').textContent=same?'Corda':'Corda vertical';$('gripC').hidden=!seg('grip');$('priceT').textContent=Number($('qty').value)>1?'Preço total (€)':'Preço (€)';
+const sync=()=>{const same=$('same').checked;$('crossL').hidden=$('gcL').hidden=same;$('gmT').textContent=same?'Espessura (mm)':'Espessura vertical (mm)';document.querySelector('[data-for=cross]').hidden=same;$('mainsT').textContent=same?'Corda':'Corda vertical';$('gripC').hidden=!seg('grip');
 const n=norm($('client').value),c=clients.find(x=>norm(x.name)===n);$('phoneL').hidden=!n||!!c;
 const last=c&&!editing&&jobs.filter(j=>j.clientId===c.id&&(!$('racket').value.trim()||norm(j.racket)===norm($('racket').value))).sort(byDate)[0];
 const show=last&&!$('mains').value.trim();$('repeat').hidden=!show;if(show){$('repeat').dataset.last=last.id;$('repeat').textContent=`Repetir a última: ${last.racket}, ${corda(last,'mains')||'corda não indicada'}, ${dec(last.tm)||'–'}/${dec(last.tc)||'–'} ${last.unit}`}live()};
@@ -202,11 +215,11 @@ const br=cat&&Object.keys(cat).find(b=>norm(b)===v),L=br?br.length+1:0;
 document.querySelector(`[data-for=${id}]`).innerHTML=a.slice(0,cat?80:5).map(x=>`<button type="button" data-v="${esc(x)}">${esc(L&&norm(x).startsWith(v+' ')?x.slice(L):x)}</button>`).join('')+brands};
 const noSug=()=>document.querySelectorAll('[data-for]').forEach(e=>e.innerHTML='');
 
-const vals=()=>{const o={same:$('same').checked};TEXT.forEach(k=>o[k]=$(k).value);Object.keys(SEG).forEach(k=>o[k]=seg(k));return o};
-const put=o=>{TEXT.forEach(k=>$(k).value=o[k]??'');$('same').checked=o.same!==false;Object.keys(SEG).forEach(k=>setSeg(k,o[k]??SEG[k][0][0]))};
-const jobVals=j=>({...j,client:nameOf(j),phone:'',qty:String(qt(j)),tm:dec(j.tm),tc:dec(j.tc),price:dec(j.price),paid:dec(j.paid),same:!hib(j)});
+const vals=()=>{const o={same:$('same').checked};TEXT.forEach(k=>o[k]=$(k).value);FORM.forEach(k=>o[k]=seg(k));return o};
+const put=o=>{TEXT.forEach(k=>$(k).value=o[k]??'');$('same').checked=o.same!==false;FORM.forEach(k=>setSeg(k,o[k]??SEG[k][0][0]))};
+const jobVals=j=>({...j,client:nameOf(j),phone:'',qty:String(qt(j)),tm:dec(j.tm),tc:dec(j.tc),same:!hib(j)});
 const openForm=(id,v)=>{const j=jobs.find(x=>x.id===id),last=[...jobs].sort(byDate)[0];editing=id||null;dateSet=!!id;put({qty:'1',date:iso(),unit:last?.unit||'kg',...(j?jobVals(j):{}),...(v||{})});
-$('ft').textContent=id?'Editar raquete':'Nova raquete';$('del').hidden=!id;$('fe').hidden=true;noSug();sync();if(!$('form').open)$('form').showModal();$('form').scrollTop=0};
+$('ft').textContent=id?'Editar raquete':'Nova raquete';$('del').hidden=!id;$('fe').hidden=true;noSug();sync();if(!$('form').open)$('form').showModal();$('ft').focus();$('form').scrollTop=0};
 
 const errText=e=>e?.code==='quota_exceeded'?'O espaço de registos está cheio.':e?.code==='invalid_argument'?'Não foi possível guardar. Confirme se foi convidado como Editor.':'Não foi possível guardar. Verifique a ligação e tente outra vez.';
 const need=()=>{if(!db)throw{code:'unavailable'}};
@@ -217,44 +230,46 @@ const patch=async(j,p,msg)=>{const old={};for(const k in p)old[k]=j[k]??null;try
 
 $('jf').onsubmit=async ev=>{ev.preventDefault();if(busy)return;const v=vals(),fail=(t,id)=>{$('fe').textContent=t;$('fe').hidden=false;$('fe').scrollIntoView({block:'center'});if(id)$(id).focus()};
 if(!v.client.trim())return fail('Falta o nome do cliente.','client');if(!v.racket.trim())return fail('Falta a raquete.','racket');
-for(const [k,t] of [['tm','A tensão vertical'],['tc','A tensão horizontal'],['price','O preço'],['paid','A quantia paga']])if(v[k].trim()&&num(v[k])==null)return fail(t+' tem de ser um número.',k);
+for(const [k,t] of [['tm','A tensão vertical'],['tc','A tensão horizontal']])if(v[k].trim()&&num(v[k])==null)return fail(t+' tem de ser um número.',k);
 if(!/^[1-9]\d?$/.test(v.qty.trim()))return fail('O número de raquetes tem de ser entre 1 e 99.','qty');
 if(!okJobs||!okClients)return fail('Os registos ainda não abriram. Espere um momento e tente outra vez.');
 busy=true;$('save').disabled=true;$('save').textContent='A guardar…';
 try{need();let c=clients.find(x=>norm(x.name)===norm(v.client));if(!c){c={id:db.collection('clients').doc().id,name:v.client.trim(),phone:v.phone.trim(),notes:'',created:Date.now()};await db.doc('clients/'+c.id).set(strip(c));if(!cl(c.id))clients.push(c)}
-const old=jobs.find(j=>j.id===editing),paid=num(v.paid),price=num(v.price)??paid,mains=v.mains.trim(),esp=x=>x.trim().replace(',','.'),gm=esp(v.gm);
+const old=jobs.find(j=>j.id===editing),mains=v.mains.trim(),esp=x=>x.trim().replace(',','.'),gm=esp(v.gm);
 const id=editing||db.collection('jobs').doc().id;
-await saveJob(id,{...(old||{created:Date.now()}),clientId:c.id,clientName:c.name,racket:v.racket.trim(),mains,gm,cross:v.same?mains:v.cross.trim(),gc:v.same?gm:esp(v.gc),tm:num(v.tm),tc:num(v.tc),unit:v.unit,supply:v.supply,grip:v.grip,gripColor:v.grip?v.gripColor.trim():'',gripSize:v.gripSize,qty:Number(v.qty),price,paid,method:v.method,status:v.status,date:(dateSet&&v.date)||iso(),notes:v.notes.trim(),paidAt:paid?(old?.paid===paid&&old?.paidAt||iso()):null});
+await saveJob(id,{...(old||{created:Date.now(),status:'todo',price:null,paid:null,method:'',paidAt:null}),clientId:c.id,clientName:c.name,racket:v.racket.trim(),mains,gm,cross:v.same?mains:v.cross.trim(),gc:v.same?gm:esp(v.gc),tm:num(v.tm),tc:num(v.tc),unit:v.unit,supply:v.supply,grip:v.grip,gripColor:v.grip?v.gripColor.trim():'',gripSize:v.gripSize,qty:Number(v.qty),date:(dateSet&&v.date)||iso(),notes:v.notes.trim()});
 $('form').close();toast(editing?'Alterações guardadas.':'Raquete registada.');editing=null}catch(e){fail(errText(e))}finally{busy=false;$('save').disabled=false;$('save').textContent='Guardar'}};
-$('jf').addEventListener('input',e=>{if(e.target.id==='date')dateSet=true;if(e.target.name==='method'&&e.target.value&&!$('paid').value.trim())$('paid').value=$('price').value;if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id);sync()});
+$('jf').addEventListener('input',e=>{if(e.target.id==='date')dateSet=true;if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id);sync()});
 $('jf').addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea')){noSug();if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id)}});
 $('jf').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.preventDefault()});
 $('jf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b){const i=b.parentElement.dataset.for;$(i).value=b.dataset.b+' ';sugs(i);sync()}
 if(b.dataset.v!=null){const i=b.parentElement.dataset.for;$(i).value=b.dataset.v;noSug();sync()}if(b.dataset.q){$('qty').value=Math.min(99,Math.max(1,(parseInt($('qty').value,10)||1)+Number(b.dataset.q)));sync()}
 if(b.dataset.c){$('gripColor').value=b.dataset.c}
-if(b.id==='repeat'){const l=jobs.find(x=>x.id===b.dataset.last),j=jobVals(l),v=vals();if(l.price!=null)j.price=dec(Math.round(l.price/qt(l)*(Number(v.qty)||1)*100)/100);put({...v,...Object.fromEntries(['racket','mains','gm','cross','gc','tm','tc','unit','supply','gripSize','price','same'].map(k=>[k,j[k]]))});sync()}
+if(b.id==='repeat'){const j=jobVals(jobs.find(x=>x.id===b.dataset.last)),v=vals();put({...v,...Object.fromEntries(['racket','mains','gm','cross','gc','tm','tc','unit','supply','gripSize','same'].map(k=>[k,j[k]]))});sync()}
 if(b.id==='del'){const j=jobs.find(x=>x.id===editing);if(!j||busy)return;(async()=>{try{need();await db.doc('jobs/'+j.id).delete();$('form').close();toast('Registo apagado.',()=>saveJob(j.id,j).catch(e=>toast(errText(e))))}catch(e){toast(errText(e))}})()}});
 
-const card=j=>{const o=owed(j),hy=hib(j),st=SEG.status.find(s=>s[0]===j.status)?.[1]||'';
+const steps=j=>{const n=Math.max(0,ST.indexOf(j.status)),p=isPaid(j),id=esc(j.id),dt=x=>x?`<small>${esc(day(x))}</small>`:'';
+return`<div class="steps" role="group" aria-label="Estado de ${esc(nameOf(j))}">${ST.map((k,i)=>`<button class="s${i}${i<=n?' on':''}" data-st="${k}" data-j="${id}" aria-pressed="${i===n}"><i aria-hidden="true">${i<=n?'✓':''}</i>${!i&&n?'Recebida':STN[k]}${i<=n?dt([j.date,j.readyAt,j.doneAt][i]):''}</button>`).join('')}<button class="s3${p?' on':due(j)?' due':''}${p&&n<2?' cedo':''}" data-pay="${id}" aria-pressed="${p}"><i aria-hidden="true">${p?'✓':''}</i>${p?'Paga'+dt(j.paidAt):due(j)?'Por pagar':'Paga'}</button></div>`};
+const card=j=>{const hy=hib(j);
 return`<article class="card"><button class="open" data-id="${esc(j.id)}"><span class="ten ${j.status==='ready'||j.status==='done'?j.status:'todo'}"><small>vert. / horiz.</small><b${(dec(j.tm)+dec(j.tc)).length>5?' class="s"':''}>${esc(dec(j.tm)||'–')} / ${esc(dec(j.tc)||'–')}</b><small>${esc(j.unit)}</small></span><span><h3>${esc(nameOf(j))}</h3><p>${esc(j.racket)}</p><p class="soft">${hy?`V: ${esc(corda(j,'mains')||'–')}<br>H: ${esc(corda(j,'cross'))}`:esc(corda(j,'mains')||'Corda não indicada')}</p></span></button>
-<div class="tags"><span>${st}</span>${qt(j)>1?`<span>${nr(qt(j))}</span>`:''}<span class="soft">${esc(day(j.date))}</span>${j.supply==='client'?'<span>Cordas do cliente</span>':''}${j.grip?`<span><i class="dot" style="background:${COLORS[Object.keys(COLORS).find(k=>norm(k)===norm(j.gripColor))]||'transparent'}"></i>${j.grip==='grip'?'Grip':'Overgrip'} ${esc(String(j.gripColor||'').toLowerCase())}</span>`:''}<span>${o?'Falta '+eur(o):j.price==null?'Sem preço':'Pago '+eur(j.paid)+(j.method?' · '+esc(j.method):'')}</span></div>
-${j.status!=='done'||o?`<div class="act">${j.status==='todo'?`<button class="go" data-st="ready" data-j="${esc(j.id)}">Marcar pronta</button>`:j.status==='ready'?`<button class="go" data-st="done" data-j="${esc(j.id)}">Entregue</button>`:''}${o?`<button data-pay="${esc(j.id)}">Receber ${eur(o)}</button>`:''}</div>`:''}</article>`};
+<div class="tags">${qt(j)>1?`<span>${nr(qt(j))}</span>`:''}${j.supply==='client'?'<span>Cordas do cliente</span>':''}${j.grip?`<span><i class="dot" style="background:${COLORS[Object.keys(COLORS).find(k=>norm(k)===norm(j.gripColor))]||'transparent'}"></i>${j.grip==='grip'?'Grip':'Overgrip'} ${esc(String(j.gripColor||'').toLowerCase())}</span>`:''}${j.price!=null?`<span>${payText(j)}</span>`:''}</div>
+${steps(j)}</article>`};
 const render=()=>{document.body.dataset.view=view;$('h').textContent={raquetes:'Raquetes',clientes:'Clientes',contas:'Contas'}[view];for(const k of['raquetes','clientes','contas'])$('v-'+k).hidden=k!==view;document.querySelectorAll('nav [data-go]').forEach(b=>b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
 if(!okJobs||!okClients)return;
-const todo=soma(jobs.filter(j=>j.status==='todo')),rd=soma(jobs.filter(j=>j.status==='ready')),due=jobs.reduce((s,j)=>s+owed(j),0);
-$('sum').textContent=jobs.length?`${nr(todo)} por fazer, ${rd} ${rd===1?'pronta':'prontas'} a entregar e ${eur(due)} por receber.`:'Sem limite de registos. Comece pela primeira raquete.';
-if(view==='raquetes'){$('filters').innerHTML=FIL.map(([k,t,f])=>`<button data-f="${k}" aria-pressed="${k===fil}">${t} (${jobs.filter(f).length})</button>`).join('');
+const todo=soma(jobs.filter(j=>j.status==='todo')),rd=soma(jobs.filter(j=>j.status==='ready')),np=soma(jobs.filter(due));
+$('sum').textContent=jobs.length?`${nr(todo)} por fazer, ${rd} ${rd===1?'pronta':'prontas'} a entregar e ${np} por pagar.`:'Sem limite de registos. Comece pela primeira raquete.';
+if(view==='raquetes'){$('filters').innerHTML=FIL.map(([k,t,f])=>`<button data-f="${k}" aria-pressed="${k===fil}"><b>${jobs.filter(f).length}</b>${t}</button>`).join('');
 const q=norm($('q').value),a=jobs.filter(j=>q?norm([nameOf(j),j.racket,corda(j,'mains'),corda(j,'cross'),j.notes].join(' ')).includes(q):FIL.find(f=>f[0]===fil)[2](j)).sort(byDate);
 $('jobs').innerHTML=a.slice(0,max).map(card).join('')||`<div class="empty"><h2>${jobs.length?'Nada aqui':'Ainda não há raquetes'}</h2><p>${q?'Nenhum registo corresponde à procura.':jobs.length?'Não há raquetes neste filtro.':'Registe o cliente, a raquete, as cordas e a tensão. Na vez seguinte, basta repetir.'}</p>${jobs.length?'':'<button class="go" data-new>Registar a primeira raquete</button>'}</div>`;$('more').hidden=a.length<=max}
-if(view==='clientes'){const q=norm($('cq').value);$('clients').innerHTML=clients.filter(c=>norm(c.name+' '+c.phone).includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt')).map(c=>{const m=jobs.filter(j=>j.clientId===c.id).sort(byDate),o=m.reduce((s,j)=>s+owed(j),0);return`<button class="card" style="text-align:left;gap:2px" data-cl="${esc(c.id)}"><h3 style="font-size:23px">${esc(c.name)}</h3><span style="font-weight:500">${nr(soma(m))}${m[0]?', última a '+esc(day(m[0].date)):''}</span>${c.phone?`<span class="soft">${esc(c.phone)}</span>`:''}${o?`<span>Falta ${eur(o)}</span>`:''}</button>`}).join('')||'<div class="empty"><h2>Sem clientes para mostrar</h2><p>Os clientes são criados quando regista uma raquete.</p></div>'}
+if(view==='clientes'){const q=norm($('cq').value);$('clients').innerHTML=clients.filter(c=>norm(c.name+' '+c.phone).includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt')).map(c=>{const m=jobs.filter(j=>j.clientId===c.id).sort(byDate),o=soma(m.filter(due));return`<button class="card" style="text-align:left;gap:2px" data-cl="${esc(c.id)}"><h3 style="font-size:23px">${esc(c.name)}</h3><span style="font-weight:500">${nr(soma(m))}${m[0]?', última a '+esc(day(m[0].date)):''}</span>${c.phone?`<span class="soft">${esc(c.phone)}</span>`:''}${o?`<span>${nr(o)} por pagar</span>`:''}</button>`}).join('')||'<div class="empty"><h2>Sem clientes para mostrar</h2><p>Os clientes são criados quando regista uma raquete.</p></div>'}
 if(view==='contas'){const M=[];for(let i=5;i>=0;i--){const d=new Date;d.setDate(1);d.setMonth(d.getMonth()-i);const k=iso(d).slice(0,7);M.push({t:d.toLocaleDateString('pt-PT',{month:'short',year:'2-digit'}),k,v:jobs.filter(j=>String(j.paidAt).startsWith(k)).reduce((s,j)=>s+(Number(j.paid)||0),0)})}
-const top=Math.max(1,...M.map(m=>m.v)),k=M[5].k,by={};jobs.filter(j=>String(j.paidAt).startsWith(k)).forEach(j=>{const m=j.method||'Por definir';by[m]=(by[m]||0)+(Number(j.paid)||0)});const D=jobs.filter(j=>owed(j)).sort(byDate);
+const top=Math.max(1,...M.map(m=>m.v)),k=M[5].k,by={};jobs.filter(j=>String(j.paidAt).startsWith(k)).forEach(j=>{const m=j.method||'Por definir';by[m]=(by[m]||0)+(Number(j.paid)||0)});const D=jobs.filter(due).sort(byDate);
 $('v-contas').innerHTML=`<h2>Este mês</h2><div class="big"><div><b class="num">${eur(M[5].v)}</b>recebidos</div><div><b class="num">${soma(jobs.filter(j=>String(j.date).startsWith(k)))}</b>raquetes recebidas</div></div>
 ${Object.entries(by).map(([m,v])=>`<div class="top"><span>${esc(m)}</span><b>${eur(v)}</b></div>`).join('')}<h2>Recebido por mês</h2>${M.map(m=>`<div class="row"><span>${esc(m.t)}</span><span><i style="width:${m.v/top*100}%"></i></span><b>${eur(m.v)}</b></div>`).join('')}
 <h2>Por pagar</h2><div class="list">${D.map(card).join('')||'<p>Ninguém deve nada.</p>'}</div>${dl&&jobs.length?'<h2>Cópia de segurança</h2><p>Guarda todos os registos num ficheiro que abre no Excel ou no Numbers.</p><button id="csv">Guardar cópia</button>':''}`}};
 
 const openClient=(id,v)=>{const c=cl(id);if(!c)return;cid=id;$('cName').value=v?.[0]??c.name;$('cPhone').value=v?.[1]??c.phone??'';$('cNotes').value=v?.[2]??c.notes??'';$('ct').textContent=c.name;$('ce').hidden=true;const m=jobs.filter(j=>j.clientId===id).sort(byDate);
-$('hist').innerHTML=m.map(j=>`<button type="button" data-h="${esc(j.id)}"><b>${esc(j.racket)}</b>, ${esc(day(j.date))}<br>${qt(j)>1?`<b>${nr(qt(j))}</b><br>`:''}${esc(corda(j,'mains')||'Corda não indicada')}${hib(j)?' / '+esc(corda(j,'cross')):''}, ${esc(dec(j.tm)||'–')}/${esc(dec(j.tc)||'–')} ${esc(j.unit)}${j.supply==='client'?', cordas do cliente':''}${j.grip?'<br>'+(j.grip==='grip'?'Grip ':'Overgrip ')+esc(String(j.gripColor||'').toLowerCase()):''}<br>${owed(j)?'Falta '+eur(owed(j)):j.price==null?'Sem preço':'Pago '+eur(j.paid)+(j.method?', '+esc(j.method):'')}</button>`).join('')||'<p>Sem raquetes registadas.</p>';$('cDel').hidden=!!m.length;if(!$('cd').open)$('cd').showModal()};
+$('hist').innerHTML=m.map(j=>`<button type="button" data-h="${esc(j.id)}"><b>${esc(j.racket)}</b>, ${esc(day(j.date))}<br>${qt(j)>1?`<b>${nr(qt(j))}</b><br>`:''}${esc(corda(j,'mains')||'Corda não indicada')}${hib(j)?' / '+esc(corda(j,'cross')):''}, ${esc(dec(j.tm)||'–')}/${esc(dec(j.tc)||'–')} ${esc(j.unit)}${j.supply==='client'?', cordas do cliente':''}${j.grip?'<br>'+(j.grip==='grip'?'Grip ':'Overgrip ')+esc(String(j.gripColor||'').toLowerCase()):''}<br>${STN[j.status]||''}. ${payText(j)}</button>`).join('')||'<p>Sem raquetes registadas.</p>';$('cDel').hidden=!!m.length;if(!$('cd').open)$('cd').showModal();$('ct').focus()};
 $('cf').onsubmit=async e=>{e.preventDefault();const c=cl(cid),name=$('cName').value.trim(),bad=t=>{$('ce').textContent=t;$('ce').hidden=false};if(!name)return bad('Falta o nome.');if(clients.some(x=>x.id!==cid&&norm(x.name)===norm(name)))return bad('Já existe um cliente com esse nome.');
 try{need();await db.doc('clients/'+cid).set({...strip(c),name,phone:$('cPhone').value.trim(),notes:$('cNotes').value.trim()});$('cd').close();toast('Cliente guardado.')}catch(x){bad(errText(x))}};
 $('cNew').onclick=()=>{const c=cl(cid);$('cd').close();openForm(null,{client:c.name})};
@@ -267,11 +282,16 @@ if(b.id==='new'||'new'in d)openForm();
 if(d.f){fil=d.f;max=60;$('q').value='';render()}
 if(b.id==='more'){max+=60;render()}
 if(d.id)openForm(d.id);if(d.h){$('cd').close();openForm(d.h)}if(d.cl)openClient(d.cl);
-if(d.st){const j=jobs.find(x=>x.id===d.j);b.disabled=true;await patch(j,{status:d.st},d.st==='ready'?'Marcada como pronta.':'Marcada como entregue.');b.disabled=false}
-if(d.pay){payId=d.pay;const j=jobs.find(x=>x.id===payId);$('pt').textContent=`Receber ${eur(owed(j))} de ${nameOf(j)}`;$('pm').innerHTML=SEG.method.slice(1).map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).join('');$('pay').showModal()}
-if(d.m){const j=jobs.find(x=>x.id===payId);$('pay').close();if(j)patch(j,{paid:j.price,method:d.m,paidAt:iso()},'Pagamento registado.')}
-if(b.id==='csv'){const c=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},L=o=>Object.fromEntries(SEG[o]),T=[['Data','Cliente','Telemóvel','Raquete','Número de raquetes','Corda vertical','Espessura vertical','Corda horizontal','Espessura horizontal','Tensão vertical','Tensão horizontal','Unidade','Cordas fornecidas por','Fita','Cor da fita','Tamanho da pega','Preço','Quantia paga','Forma de pagamento','Estado','Notas'],...[...jobs].sort(byDate).map(j=>[j.date,nameOf(j),cl(j.clientId)?.phone,j.racket,qt(j),j.mains,j.gm,j.cross,j.gc,dec(j.tm),dec(j.tc),j.unit,j.supply==='client'?'Cliente':'Encordoador',L('grip')[j.grip||''],j.gripColor,j.gripSize,dec(j.price),dec(j.paid),j.method,L('status')[j.status],j.notes])];
+if(d.st){const j=jobs.find(x=>x.id===d.j),n=ST.indexOf(d.st);if(!j||j.status===d.st)return;b.disabled=true;
+await patch(j,{status:d.st,readyAt:n<1?null:j.readyAt||(n===1?iso():null),doneAt:n<2?null:iso()},{todo:'Voltou a por fazer.',ready:'Marcada como pronta.',done:'Marcada como entregue.'}[d.st]);b.disabled=false}
+if(d.pay){payId=d.pay;const j=jobs.find(x=>x.id===payId);if(!j)return;const p=isPaid(j);$('pt').textContent=(p?'Pagamento de ':'Receber de ')+nameOf(j);$('pi').textContent=(qt(j)>1?nr(qt(j))+', ':'')+j.racket+(!p&&Number(j.paid)?`. Já tinha pago ${eur(j.paid)}.`:'');
+$('amount').value=dec(j.price);setSeg('method',j.method||'');$('pok').textContent=p?'Guardar pagamento':'Marcar como paga';$('unpay').hidden=!p;$('pe').hidden=true;$('pay').showModal();$(p?'pt':'amount').focus()}
+if(b.id==='unpay'){const j=jobs.find(x=>x.id===payId);$('pay').close();if(j)patch(j,{price:null,paid:null,method:'',paidAt:null},'Voltou a ficar por pagar.')}
+if(b.id==='csv'){const c=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},L=o=>Object.fromEntries(SEG[o]),T=[['Data','Cliente','Telemóvel','Raquete','Número de raquetes','Corda vertical','Espessura vertical','Corda horizontal','Espessura horizontal','Tensão vertical','Tensão horizontal','Unidade','Cordas fornecidas por','Fita','Cor da fita','Tamanho da pega','Preço','Quantia paga','Forma de pagamento','Estado','Pagamento','Notas'],...[...jobs].sort(byDate).map(j=>[j.date,nameOf(j),cl(j.clientId)?.phone,j.racket,qt(j),j.mains,j.gm,j.cross,j.gc,dec(j.tm),dec(j.tc),j.unit,j.supply==='client'?'Cliente':'Encordoador',L('grip')[j.grip||''],j.gripColor,j.gripSize,dec(j.price),dec(j.paid),j.method,STN[j.status],isPaid(j)?'Paga':'Por pagar',j.notes])];
 try{await dl.save({filename:'raquetes-'+iso()+'.csv',data:'\ufeff'+T.map(r=>r.map(c).join(';')).join('\r\n')})}catch{toast('A cópia não foi guardada.')}}});
+$('pf').onsubmit=e=>{e.preventDefault();const j=jobs.find(x=>x.id===payId),v=num($('amount').value);if(v==null||!/^\s*\d+([.,]\d+)?\s*€?\s*$/.test($('amount').value)){$('pe').textContent='Escreva quanto o cliente pagou.';$('pe').hidden=false;$('amount').focus();return}
+$('pay').close();if(j)patch(j,{price:v,paid:v,method:seg('method'),paidAt:isPaid(j)&&j.paidAt||iso()},'Pagamento registado.')};
+$('amount').oninput=()=>$('pe').hidden=true;
 $('q').oninput=$('cq').oninput=()=>{max=60;render()};
 const route=()=>{const h=location.hash.slice(1);view=['raquetes','clientes','contas'].includes(h)?h:'raquetes';render();scrollTo(0,0)};addEventListener('hashchange',route);
 

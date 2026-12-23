@@ -2,8 +2,8 @@
 <input type="file" id="bkfile" accept=".json,application/json" hidden>
 <script>
 // Base de dados no próprio aparelho (IndexedDB), com a mesma interface usada pela página.
-{const $=i=>document.getElementById(i),T=['clients','jobs'],L=[];
-const open=new Promise((ok,no)=>{const r=indexedDB.open('raquetes',1);r.onupgradeneeded=()=>T.forEach(t=>r.result.createObjectStore(t));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+{const $=i=>document.getElementById(i),T=['clients','jobs','stock'],L=[];
+const open=new Promise((ok,no)=>{const r=indexedDB.open('raquetes',2);r.onupgradeneeded=()=>T.forEach(t=>r.result.objectStoreNames.contains(t)||r.result.createObjectStore(t));r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error)});
 const err=e=>({code:e?.code==='invalid_argument'?e.code:e?.name==='QuotaExceededError'?'quota_exceeded':'unavailable'});
 const run=async(t,mode,fn)=>{const d=await open;return new Promise((ok,no)=>{const x=d.transaction(t,mode);let out;x.oncomplete=()=>ok(out);x.onerror=x.onabort=()=>no(err(x.error));fn(x,v=>out=v)})};
 const all=t=>run(t,'readonly',(x,out)=>{const r=[],c=x.objectStore(t).openCursor();c.onsuccess=()=>{const k=c.result;if(k){r.push({id:k.key,data:k.value});k.continue()}else out(r)}});
@@ -21,11 +21,12 @@ window.claude={use:async k=>k==='db'?(await open,db):k==='downloads'?{save}:null
 const KEY='ultimaCopia',msg=t=>{const m=$('bkmsg');if(m)m.textContent=t};
 window.lastCopy=()=>{const v=Number(localStorage.getItem(KEY));return v?'Última cópia: '+new Date(v).toLocaleDateString('pt-PT')+'.':'Ainda não fez nenhuma cópia.'};
 document.addEventListener('click',async e=>{const id=e.target.closest('button')?.id;
-if(id==='bksave'){try{const o={app:'raquetes',version:1,saved:new Date().toISOString()};for(const t of T)o[t]=await all(t);await save({filename:'copia-raquetes-'+new Date().toLocaleDateString('sv')+'.json',data:JSON.stringify(o),type:'application/json'});localStorage.setItem(KEY,Date.now());msg('Cópia criada.')}catch(x){msg(x?.name==='AbortError'?'A cópia não foi guardada.':'Não foi possível criar a cópia.')}}
+if(id==='bksave'){try{const o={app:'raquetes',version:2,saved:new Date().toISOString()};for(const t of T)o[t]=await all(t);await save({filename:'copia-raquetes-'+new Date().toLocaleDateString('sv')+'.json',data:JSON.stringify(o),type:'application/json'});localStorage.setItem(KEY,Date.now());msg('Cópia criada.')}catch(x){msg(x?.name==='AbortError'?'A cópia não foi guardada.':'Não foi possível criar a cópia.')}}
 if(id==='bkload')$('bkfile').click()});
 $('bkfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text()),good=a=>Array.isArray(a)&&a.every(r=>r&&typeof r.id==='string'&&/^[\w-]{1,80}$/.test(r.id)&&r.data&&typeof r.data==='object'&&!Array.isArray(r.data));
+o.stock??=[]; // as cópias antigas não têm stock
 if(o.app!=='raquetes'||!T.every(t=>good(o[t])))throw 0;
-await run(T,'readwrite',x=>T.forEach(t=>o[t].forEach(r=>x.objectStore(t).put(r.data,r.id))));for(const t of T)await fire(t);msg(`Cópia reposta: ${o.jobs.length} raquetes e ${o.clients.length} clientes.`)}catch{msg('Este ficheiro não é uma cópia desta aplicação. Nada foi alterado.')}};
+await run(T,'readwrite',x=>T.forEach(t=>o[t].forEach(r=>x.objectStore(t).put(r.data,r.id))));for(const t of T)await fire(t);msg(`Cópia reposta: ${o.jobs.length} registos, ${o.clients.length} clientes e ${o.stock.length} cordas em stock.`)}catch{msg('Este ficheiro não é uma cópia desta aplicação. Nada foi alterado.')}};
 const ios=/iPhone|iPad/.test(navigator.userAgent),alone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 $('install').hidden=!ios||alone;document.querySelector('header').after($('install'));
 navigator.storage?.persist?.().catch(()=>{});

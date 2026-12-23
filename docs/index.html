@@ -5,8 +5,8 @@
 <meta name="claude:search" content="Aplicação para quem encordoa raquetes: regista clientes, raquetes, cordas verticais e horizontais com a tensão de cada uma, fita da pega e pagamentos. Mostra o que está por fazer, por entregar e por pagar, com histórico por cliente e contas do mês. Feita para telemóvel, com as cores vivas dos campos de ténis: terra batida, azul de piso rápido e verde de relva. Também: registo de encordoamentos, racket stringing log, stringer app.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--rg:light-dark(#cc4318,#b83a12);--us:light-dark(#1c5fc4,#1a55b0);--wi:light-dark(#23803a,#1d6d31);--clay:var(--rg);--bg:light-dark(#fff,#15110f);--card:color-mix(in srgb,var(--clay) 10%,var(--bg));--ink:light-dark(#25120b,#fbeee8);--soft:light-dark(#6d4a3d,#d0aa9b);--line:light-dark(#e3c4b7,#553428);--ball:#dcec3f;--link:light-dark(#9c3414,#ff9c78);--field:var(--bg)}
-body[data-view=clientes]{--clay:var(--us);--link:light-dark(#174fa5,#8fbcff);--line:light-dark(#b9cdec,#2f4469);--soft:light-dark(#455a7c,#a9bcd9)}body[data-view=contas]{--clay:var(--wi);--link:light-dark(#1a6a2f,#8fdca2);--line:light-dark(#b7d9bf,#2f5238);--soft:light-dark(#43634b,#a9ccb1)}
+:root{color-scheme:light dark;--rg:light-dark(#cc4318,#b83a12);--us:light-dark(#1c5fc4,#1a55b0);--wi:light-dark(#23803a,#1d6d31);--iw:light-dark(#6a3bb5,#5b33a0);--clay:var(--rg);--bg:light-dark(#fff,#15110f);--card:color-mix(in srgb,var(--clay) 10%,var(--bg));--ink:light-dark(#25120b,#fbeee8);--soft:light-dark(#6d4a3d,#d0aa9b);--line:light-dark(#e3c4b7,#553428);--ball:#dcec3f;--link:light-dark(#9c3414,#ff9c78);--field:var(--bg)}
+body[data-view=clientes]{--clay:var(--us);--link:light-dark(#174fa5,#8fbcff);--line:light-dark(#b9cdec,#2f4469);--soft:light-dark(#455a7c,#a9bcd9)}body[data-view=stock]{--clay:var(--iw);--link:light-dark(#5a2fa0,#c9adff);--line:light-dark(#d3c4ec,#46336b);--soft:light-dark(#5d4c7c,#c0b0dc)}body[data-view=contas]{--clay:var(--wi);--link:light-dark(#1a6a2f,#8fdca2);--line:light-dark(#b7d9bf,#2f5238);--soft:light-dark(#43634b,#a9ccb1)}
 body{--card:color-mix(in srgb,var(--clay) 10%,var(--bg))}
 .ten.todo{background:var(--rg)}.ten.ready{background:var(--us)}.ten.done{background:var(--wi)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -27,6 +27,10 @@ h1{font-size:36px}header p{margin:0;max-width:60%;font-weight:500}
 input:not([type=radio],[type=checkbox]),select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:10px 12px}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
 .tabs button{padding:6px 2px;font-size:14px;line-height:1.2}.tabs b{display:block;font-size:19px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+nav button{font-size:15px;position:relative}nav em{position:absolute;top:2px;right:2px;min-width:20px;border-radius:10px;background:var(--ball);color:#25120b;font:700 13px/20px Barlow,sans-serif}
+#lowbar{width:100%;margin-top:12px;background:var(--ball);color:#25120b;text-align:left;font-weight:600}
+.left{font:700 34px/1 "Barlow Condensed","Arial Narrow",sans-serif}.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--clay)}.lowtag{justify-self:start;background:var(--ball);color:#25120b;border-radius:8px;padding:2px 10px;font-weight:700}
+.stk{display:grid;gap:12px;background:var(--card);border-radius:12px;padding:12px}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
 .steps button{position:relative;background:none;border-radius:8px;padding:0 0 2px;min-height:62px;display:grid;justify-items:center;align-content:start;gap:3px;font-size:13px;line-height:1.15;color:var(--soft)}
 .steps i{position:relative;z-index:1;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--soft);background:var(--bg);font:700 17px/1 Barlow,system-ui,sans-serif;color:#fff}
@@ -82,11 +86,12 @@ section h2{font-size:28px;margin:8px 0}section h2:not(:first-child){margin-top:2
 <main class="in">
 <p id="note" class="err" role="status" hidden></p>
 <section id="v-raquetes"><input id="q" type="search" placeholder="Procurar cliente, raquete ou corda" aria-label="Procurar">
-<div class="tabs" id="filters"></div><div class="list" id="jobs"></div><p style="text-align:center"><button id="more" hidden>Mostrar mais</button></p></section>
+<button id="lowbar" data-go="stock" hidden></button><div class="tabs" id="filters"></div><div class="list" id="jobs"></div><p style="text-align:center"><button id="more" hidden>Mostrar mais</button></p></section>
 <section id="v-clientes" hidden><input id="cq" type="search" placeholder="Procurar cliente" aria-label="Procurar cliente"><div class="list" id="clients" style="margin-top:14px"></div></section>
+<section id="v-stock" hidden><button class="go" id="sNew" style="width:100%">+ Adicionar corda ao stock</button><div class="list" id="stocks" style="margin-top:14px"></div></section>
 <section id="v-contas" hidden></section>
 </main>
-<nav aria-label="Principal"><div><button data-go="raquetes">Raquetes</button><button data-go="clientes">Clientes</button><button data-go="contas">Contas</button><button class="go" id="new">+ Nova</button></div></nav>
+<nav aria-label="Principal"><div><button data-go="raquetes">Raquetes</button><button data-go="clientes">Clientes</button><button data-go="stock">Stock<em id="sb" hidden></em></button><button data-go="contas">Contas</button><button class="go" id="new">+ Nova</button></div></nav>
 
 <dialog id="form" class="full" aria-labelledby="ft"><form id="jf" novalidate>
 <div class="bar"><h2 id="ft" tabindex="-1">Nova raquete</h2><button type="button" data-close>Cancelar</button></div>
@@ -98,6 +103,10 @@ section h2{font-size:28px;margin:8px 0}section h2:not(:first-child){margin-top:2
 <button type="button" id="repeat" class="go" hidden></button></fieldset>
 <fieldset><legend>Cordas</legend>
 <svg class="court" id="live" viewBox="0 0 360 170" role="img" aria-label="Raquete com a tensão das cordas"></svg>
+<div class="stk" id="stk"><label class="f"><span id="smT">Tirar do stock</span><select id="sm"></select></label>
+<label class="f" id="umL"><span id="umT">Metros por raquete</span><input id="um" inputmode="decimal" autocomplete="off"></label>
+<label class="f" id="scL">Tirar do stock, horizontais<select id="sc"></select></label>
+<label class="f" id="ucL"><span id="ucT">Metros por raquete</span><input id="uc" inputmode="decimal" autocomplete="off"></label><p id="sh" role="status" style="margin:0;font-weight:600"></p></div>
 <label class="f"><span id="mainsT">Corda</span><input id="mains" autocomplete="off" autocapitalize="words" placeholder="Escolha a marca ou escreva"></label><div class="sug" data-for="mains"></div>
 <label class="f"><span id="gmT">Espessura (mm)</span><input id="gm" inputmode="decimal" autocomplete="off" placeholder="Por exemplo, 1.25"></label>
 <label class="chk"><input type="checkbox" id="same" checked>Mesma corda nas horizontais</label>
@@ -128,13 +137,24 @@ section h2{font-size:28px;margin:8px 0}section h2:not(:first-child){margin-top:2
 <div class="seg" data-seg="method" role="radiogroup" aria-label="Forma de pagamento"></div>
 <p class="err" id="pe" role="alert" hidden></p>
 <button class="go" id="pok">Marcar como paga</button><button type="button" id="unpay" hidden>Voltar a pôr por pagar</button><button type="button" data-close>Cancelar</button></form></dialog>
+<dialog id="sd" class="full" aria-labelledby="st"><form id="sf" novalidate><div class="bar"><h2 id="st" tabindex="-1">Corda</h2><button type="button" data-close>Cancelar</button></div>
+<div class="body"><fieldset><div class="seg" id="stypeS" data-seg="stype" role="radiogroup" aria-label="Tipo"></div>
+<label class="f">Corda<input id="sName" autocomplete="off" autocapitalize="words" placeholder="Escolha a marca ou escreva"></label><div class="sug" data-for="sName"></div>
+<label class="f">Espessura (mm)<input id="sGauge" inputmode="decimal" autocomplete="off"></label>
+<div class="two"><label class="f" id="sSizeL">Rolo completo (m)<input id="sSize" inputmode="decimal" autocomplete="off"></label><label class="f"><span id="sLeftT">Restam agora (m)</span><input id="sLeft" inputmode="decimal" autocomplete="off"></label></div>
+<label class="f"><span id="sLowT">Avisar quando restarem (m)</span><input id="sLow" inputmode="decimal" autocomplete="off"></label></fieldset>
+<div id="sMore"><button type="button" id="sAgain" style="width:100%">+ Novo igual a este</button><h2 style="font-size:23px;margin:20px 0 10px">Onde foi gasta</h2><div class="hist" id="sHist"></div></div>
+<button type="button" id="sDel">Apagar do stock</button><p class="err" id="se" role="alert" hidden></p></div>
+<div class="foot"><button class="go">Guardar</button></div></form></dialog>
+
+<dialog id="warn" aria-labelledby="wt"><div class="body"><h2 id="wt" tabindex="-1">Corda quase a acabar</h2><p id="wp" style="margin:0;font-size:18px"></p><button type="button" class="go" data-close>Entendido</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <div id="install" class="in" hidden><p style="margin:0;background:var(--ball);color:#25120b;border-radius:12px;padding:14px;font-weight:600">Antes de começar: no Safari, toque em Partilhar e depois em “Adicionar ao ecrã principal”. Abra sempre a aplicação por esse ícone, porque os registos feitos aqui no Safari não aparecem lá.</p></div>
 <input type="file" id="bkfile" accept=".json,application/json" hidden>
 <script>
 // Base de dados no próprio aparelho (IndexedDB), com a mesma interface usada pela página.
-{const $=i=>document.getElementById(i),T=['clients','jobs'],L=[];
-const open=new Promise((ok,no)=>{const r=indexedDB.open('raquetes',1);r.onupgradeneeded=()=>T.forEach(t=>r.result.createObjectStore(t));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+{const $=i=>document.getElementById(i),T=['clients','jobs','stock'],L=[];
+const open=new Promise((ok,no)=>{const r=indexedDB.open('raquetes',2);r.onupgradeneeded=()=>T.forEach(t=>r.result.objectStoreNames.contains(t)||r.result.createObjectStore(t));r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error)});
 const err=e=>({code:e?.code==='invalid_argument'?e.code:e?.name==='QuotaExceededError'?'quota_exceeded':'unavailable'});
 const run=async(t,mode,fn)=>{const d=await open;return new Promise((ok,no)=>{const x=d.transaction(t,mode);let out;x.oncomplete=()=>ok(out);x.onerror=x.onabort=()=>no(err(x.error));fn(x,v=>out=v)})};
 const all=t=>run(t,'readonly',(x,out)=>{const r=[],c=x.objectStore(t).openCursor();c.onsuccess=()=>{const k=c.result;if(k){r.push({id:k.key,data:k.value});k.continue()}else out(r)}});
@@ -152,11 +172,12 @@ window.claude={use:async k=>k==='db'?(await open,db):k==='downloads'?{save}:null
 const KEY='ultimaCopia',msg=t=>{const m=$('bkmsg');if(m)m.textContent=t};
 window.lastCopy=()=>{const v=Number(localStorage.getItem(KEY));return v?'Última cópia: '+new Date(v).toLocaleDateString('pt-PT')+'.':'Ainda não fez nenhuma cópia.'};
 document.addEventListener('click',async e=>{const id=e.target.closest('button')?.id;
-if(id==='bksave'){try{const o={app:'raquetes',version:1,saved:new Date().toISOString()};for(const t of T)o[t]=await all(t);await save({filename:'copia-raquetes-'+new Date().toLocaleDateString('sv')+'.json',data:JSON.stringify(o),type:'application/json'});localStorage.setItem(KEY,Date.now());msg('Cópia criada.')}catch(x){msg(x?.name==='AbortError'?'A cópia não foi guardada.':'Não foi possível criar a cópia.')}}
+if(id==='bksave'){try{const o={app:'raquetes',version:2,saved:new Date().toISOString()};for(const t of T)o[t]=await all(t);await save({filename:'copia-raquetes-'+new Date().toLocaleDateString('sv')+'.json',data:JSON.stringify(o),type:'application/json'});localStorage.setItem(KEY,Date.now());msg('Cópia criada.')}catch(x){msg(x?.name==='AbortError'?'A cópia não foi guardada.':'Não foi possível criar a cópia.')}}
 if(id==='bkload')$('bkfile').click()});
 $('bkfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text()),good=a=>Array.isArray(a)&&a.every(r=>r&&typeof r.id==='string'&&/^[\w-]{1,80}$/.test(r.id)&&r.data&&typeof r.data==='object'&&!Array.isArray(r.data));
+o.stock??=[]; // as cópias antigas não têm stock
 if(o.app!=='raquetes'||!T.every(t=>good(o[t])))throw 0;
-await run(T,'readwrite',x=>T.forEach(t=>o[t].forEach(r=>x.objectStore(t).put(r.data,r.id))));for(const t of T)await fire(t);msg(`Cópia reposta: ${o.jobs.length} raquetes e ${o.clients.length} clientes.`)}catch{msg('Este ficheiro não é uma cópia desta aplicação. Nada foi alterado.')}};
+await run(T,'readwrite',x=>T.forEach(t=>o[t].forEach(r=>x.objectStore(t).put(r.data,r.id))));for(const t of T)await fire(t);msg(`Cópia reposta: ${o.jobs.length} registos, ${o.clients.length} clientes e ${o.stock.length} cordas em stock.`)}catch{msg('Este ficheiro não é uma cópia desta aplicação. Nada foi alterado.')}};
 const ios=/iPhone|iPad/.test(navigator.userAgent),alone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 $('install').hidden=!ios||alone;document.querySelector('header').after($('install'));
 navigator.storage?.persist?.().catch(()=>{});
@@ -170,7 +191,7 @@ const num=v=>{const n=parseFloat(String(v??'').replace(/\s|€/g,'').replace(','
 const dec=n=>n==null?'':String(n).replace('.',','),eur=n=>(Number(n)||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR',minimumFractionDigits:(Number(n)||0)%1?2:0});
 const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const day=s=>/^\d{4}-\d\d-\d\d$/.test(s)?new Date(s+'T12:00').toLocaleDateString('pt-PT',{day:'numeric',month:'short',year:s.slice(0,4)===iso().slice(0,4)?undefined:'numeric'}):'';
-const SEG={unit:[['kg','kg'],['lb','libras (lb)']],supply:[['me','Eu'],['client','O cliente']],grip:[['','Sem fita'],['overgrip','Overgrip'],['grip','Grip de base']],method:[['','Por definir'],['Dinheiro','Dinheiro'],['MB Way','MB Way'],['Transferência','Transferência'],['Multibanco','Multibanco'],['Outro','Outro']]};
+const SEG={unit:[['kg','kg'],['lb','libras (lb)']],supply:[['me','Eu'],['client','O cliente']],grip:[['','Sem fita'],['overgrip','Overgrip'],['grip','Grip de base']],stype:[['reel','Rolo'],['set','Conjuntos individuais']],method:[['','Por definir'],['Dinheiro','Dinheiro'],['MB Way','MB Way'],['Transferência','Transferência'],['Multibanco','Multibanco'],['Outro','Outro']]};
 const FORM=['unit','supply','grip'],ST=['todo','ready','done'],STN={todo:'Por fazer',ready:'Pronta',done:'Entregue'};
 const COLORS={Branco:'#fff',Preto:'#161616',Azul:'#2566d8',Vermelho:'#d22',Verde:'#2a9a48',Amarelo:'#f4de2c',Laranja:'#f5821f',Rosa:'#f277b0',Roxo:'#7a3fc0',Cinzento:'#8d8d8d'};
 // marcas e modelos recolhidos em dezembro de 2026 (Tennis Warehouse, StringSpec, RacketHaus)
@@ -206,9 +227,9 @@ const CS={"Babolat":"RPM Blast|RPM Blast Rough|RPM Team|RPM Soft|RPM Dual|Pro Hu
 "Grapplesnake":"Tour Sniper|Game Changer|Tour M8|Alpha|Soldier|Aspera Triplum",
 "Diadem":"Solstice Power|Solstice Pro|Solstice Black|Elite XT|Impulse"};
 const full=o=>Object.entries(o).flatMap(([b,m])=>m.split('|').map(x=>b+' '+x)),RAL=full(CR),SAL=full(CS);
-const TEXT=['client','phone','racket','mains','gm','cross','gc','tm','tc','gripColor','gripSize','qty','date','notes'];
+const TEXT=['client','phone','racket','mains','gm','cross','gc','tm','tc','gripColor','gripSize','qty','date','notes','sm','um','sc','uc'];
 const FIL=[['now','Em curso',j=>j.status!=='done'],['owe','Por pagar',j=>due(j)],['done','Concluídas',j=>j.status==='done'&&isPaid(j)],['all','Todas',()=>true]];
-let db,dl,jobs=[],clients=[],view='raquetes',fil='now',max=60,editing=null,cid=null,payId=null,dateSet=false,busy=false,okJobs=false,okClients=false;
+let db,dl,stock=[],sid=null,okStock=false,jobs=[],clients=[],view='raquetes',fil='now',max=60,editing=null,cid=null,payId=null,dateSet=false,busy=false,okJobs=false,okClients=false;
 const owed=j=>Math.max(0,Math.round(((Number(j.price)||0)-(Number(j.paid)||0))*100)/100);
 // paga: tem valor e nada em falta; por pagar: já entregue e ainda não paga
 const isPaid=j=>j.price!=null&&!owed(j),due=j=>j.status==='done'&&!isPaid(j);
@@ -230,7 +251,7 @@ const live=()=>{const u=seg('unit'),m=$('tm').value.trim()||'–',c=$('tc').valu
 $('live').innerHTML=head(180,82,52,66,'h2c')+`<g fill="#fff" font-family="Barlow,sans-serif" font-weight="600" font-size="14" text-anchor="middle"><text x="62" y="50">Verticais</text><text x="298" y="50">Horizontais</text><g font-family="Barlow Condensed,Arial Narrow,sans-serif" font-size="44"><text x="62" y="98">${esc(m.slice(0,5))}</text><text x="298" y="98" fill="#dcec3f">${esc(c.slice(0,5))}</text></g><text x="62" y="120">${u}</text><text x="298" y="120">${u}</text></g>`;
 $('uh').hidden=!(u==='kg'&&Math.max(num($('tm').value)||0,num($('tc').value)||0)>38)};
 
-const sync=()=>{const same=$('same').checked;$('crossL').hidden=$('gcL').hidden=same;$('gmT').textContent=same?'Espessura (mm)':'Espessura vertical (mm)';document.querySelector('[data-for=cross]').hidden=same;$('mainsT').textContent=same?'Corda':'Corda vertical';$('gripC').hidden=!seg('grip');
+const sync=()=>{const same=$('same').checked;$('crossL').hidden=$('gcL').hidden=same;$('gmT').textContent=same?'Espessura (mm)':'Espessura vertical (mm)';document.querySelector('[data-for=cross]').hidden=same;$('mainsT').textContent=same?'Corda':'Corda vertical';$('gripC').hidden=!seg('grip');stockUI();
 const n=norm($('client').value),c=clients.find(x=>norm(x.name)===n);$('phoneL').hidden=!n||!!c;
 const last=c&&!editing&&jobs.filter(j=>j.clientId===c.id&&(!$('racket').value.trim()||norm(j.racket)===norm($('racket').value))).sort(byDate)[0];
 const show=last&&!$('mains').value.trim();$('repeat').hidden=!show;if(show){$('repeat').dataset.last=last.id;$('repeat').textContent=`Repetir a última: ${last.racket}, ${corda(last,'mains')||'corda não indicada'}, ${dec(last.tm)||'–'}/${dec(last.tc)||'–'} ${last.unit}`}live()};
@@ -238,10 +259,10 @@ const show=last&&!$('mains').value.trim();$('repeat').hidden=!show;if(show){$('r
 const qt=j=>Math.max(1,Math.round(Number(j.qty))||1),nr=n=>n+(n===1?' raquete':' raquetes'),soma=a=>a.reduce((s,j)=>s+qt(j),0);
 const corda=(j,k)=>[j[k],j[k==='mains'?'gm':'gc']].filter(Boolean).join(' '),hib=j=>!!corda(j,'cross')&&norm(corda(j,'cross'))!==norm(corda(j,'mains'));
 const uniq=a=>{const m=new Map;for(const x of a)if(x){const k=norm(x),o=m.get(k)||{t:x,n:0};o.n++;m.set(k,o)}return[...m.values()].sort((a,b)=>b.n-a.n).map(x=>x.t)};
-const sugs=id=>{const v=norm($(id).value),n=norm($('client').value),str=id==='mains'||id==='cross',cat=id==='racket'?CR:str?CS:null;let a=[],brands='';
+const sugs=id=>{const v=norm($(id).value),n=norm($('client').value),str=id==='mains'||id==='cross'||id==='sName',cat=id==='racket'?CR:str?CS:null;let a=[],brands='';
 if(id==='client')a=v?clients.map(c=>c.name):uniq([...jobs].sort(byDate).slice(0,30).map(nameOf));
 if(id==='racket'){const mine=uniq(jobs.filter(j=>norm(nameOf(j))===n).map(j=>j.racket));a=v?[...mine,...uniq(jobs.map(j=>j.racket)),...RAL]:mine}
-if(str){const mine=uniq(jobs.flatMap(j=>[j.mains,j.cross]));a=v?[...mine,...SAL]:mine.slice(0,4);}
+if(str){const mine=uniq(jobs.flatMap(j=>[j.mains,j.cross]).concat(stock.map(i=>i.name)));a=v?[...mine,...SAL]:mine.slice(0,4);}
 const w=v.split(' '),seen=new Set([v]);a=a.filter(x=>{const k=norm(x);if(seen.has(k)||!w.every(t=>k.includes(t)))return false;seen.add(k);return true});
 if(cat&&!v)brands='<b>Marcas</b>'+Object.keys(cat).map(b=>`<button type="button" data-b="${esc(b)}">${esc(b)}</button>`).join('');
 const br=cat&&Object.keys(cat).find(b=>norm(b)===v),L=br?br.length+1:0;
@@ -250,8 +271,19 @@ const noSug=()=>document.querySelectorAll('[data-for]').forEach(e=>e.innerHTML='
 
 const vals=()=>{const o={same:$('same').checked};TEXT.forEach(k=>o[k]=$(k).value);FORM.forEach(k=>o[k]=seg(k));return o};
 const put=o=>{TEXT.forEach(k=>$(k).value=o[k]??'');$('same').checked=o.same!==false;FORM.forEach(k=>setSeg(k,o[k]??SEG[k][0][0]))};
-const jobVals=j=>({...j,client:nameOf(j),phone:'',qty:String(qt(j)),tm:dec(j.tm),tc:dec(j.tc),same:!hib(j)});
-const openForm=(id,v)=>{const j=jobs.find(x=>x.id===id),last=[...jobs].sort(byDate)[0];editing=id||null;dateSet=!!id;put({qty:'1',date:iso(),unit:last?.unit||'kg',...(j?jobVals(j):{}),...(v||{})});
+// stock: o que resta calcula-se pelos serviços, por isso editar ou apagar um serviço acerta logo o rolo
+const r2=n=>Math.round(n*100)/100,item=id=>stock.find(i=>i.id===id),gasto=(j,id)=>qt(j)*((j.sm===id?Number(j.um)||0:0)+(j.sc===id?Number(j.uc)||0:0));
+const usado=id=>r2(jobs.reduce((s,j)=>s+gasto(j,id),0)),rest=i=>r2((Number(i.start)||0)-usado(i.id)),low=i=>rest(i)<=(Number(i.low)||0);
+const un=(i,n)=>dec(n)+(i.type==='reel'?' m':n===1?' conjunto':' conjuntos'),sNome=i=>[i.name,i.gauge].filter(Boolean).join(' ');
+const porRaquete=(i,same)=>{const l=jobs.filter(j=>j.sm===i.id&&!!j.um&&!j.sc===same).sort(byDate)[0];return l?Number(l.um):(i.type==='reel'?12:1)/(same?1:2)};
+const stockOpts=(...keep)=>'<option value="">Não descontar</option>'+stock.filter(i=>rest(i)>0||keep.includes(i.id)).sort((a,b)=>sNome(a).localeCompare(sNome(b),'pt')).map(i=>`<option value="${esc(i.id)}">${esc(sNome(i))} (${un(i,rest(i))})</option>`).join('');
+const stockUI=()=>{const same=$('same').checked,on=stock.length>0&&seg('supply')!=='client',a=item($('sm').value),b=same?null:item($('sc').value);$('stk').hidden=!on;$('smT').textContent=same?'Tirar do stock':'Tirar do stock, verticais';$('umL').hidden=!a;$('scL').hidden=same;$('ucL').hidden=!b;
+for(const [k,i] of [['umT',a],['ucT',b]])if(i)$(k).textContent=i.type==='reel'?'Metros por raquete':'Conjuntos por raquete';
+const old=jobs.find(j=>j.id===editing),n=Math.max(1,Number($('qty').value)||1),g={};for(const [i,k] of [[a,'um'],[b,'uc']])if(i)g[i.id]=(g[i.id]||0)+n*(num($(k).value)||0);
+$('sh').textContent=Object.entries(g).map(([id,v])=>{const i=item(id),f=r2(rest(i)+(old?gasto(old,id):0)-v);const dois=a&&b&&a!==b;return`${dois?i.name+': gasta':'Gasta'} ${un(i,r2(v))}${n>1?` nas ${n} raquetes`:''}, `+(f<0?`mas não chega: faltam ${un(i,-f)}.`:`ficam ${un(i,f)}.`)}).join(' ')};
+const pick=k=>{const i=item($(k).value),v=k==='sm',same=$('same').checked;$(v?'um':'uc').value=i?dec(porRaquete(i,same)):'';if(i){$(v?'mains':'cross').value=i.name;$(v?'gm':'gc').value=i.gauge||'';noSug()}};
+const jobVals=j=>({...j,client:nameOf(j),phone:'',qty:String(qt(j)),tm:dec(j.tm),tc:dec(j.tc),um:dec(j.um),uc:dec(j.uc),same:!hib(j)});
+const openForm=(id,v)=>{const j=jobs.find(x=>x.id===id),last=[...jobs].sort(byDate)[0];editing=id||null;dateSet=!!id;$('sm').innerHTML=stockOpts(j?.sm);$('sc').innerHTML=stockOpts(j?.sc);put({qty:'1',date:iso(),unit:last?.unit||'kg',...(j?jobVals(j):{}),...(v||{})});
 $('ft').textContent=id?'Editar raquete':'Nova raquete';$('del').hidden=!id;$('fe').hidden=true;noSug();sync();if(!$('form').open)$('form').showModal();$('ft').focus();$('form').scrollTop=0};
 
 const errText=e=>e?.code==='quota_exceeded'?'O espaço de registos está cheio.':e?.code==='invalid_argument'?'Não foi possível guardar. Feche e volte a abrir a aplicação.':'Não foi possível guardar. Tente outra vez.';
@@ -265,20 +297,23 @@ $('jf').onsubmit=async ev=>{ev.preventDefault();if(busy)return;const v=vals(),fa
 if(!v.client.trim())return fail('Falta o nome do cliente.','client');if(!v.racket.trim())return fail('Falta a raquete.','racket');
 for(const [k,t] of [['tm','A tensão vertical'],['tc','A tensão horizontal']])if(v[k].trim()&&num(v[k])==null)return fail(t+' tem de ser um número.',k);
 if(!/^[1-9]\d?$/.test(v.qty.trim()))return fail('O número de raquetes tem de ser entre 1 e 99.','qty');
-if(!okJobs||!okClients)return fail('Os registos ainda não abriram. Espere um momento e tente outra vez.');
+const doStock=v.supply!=='client',ia=doStock&&item(v.sm),ib=doStock&&!v.same&&item(v.sc);
+for(const [i,k] of [[ia,'um'],[ib,'uc']])if(i&&!(num(v[k])>0))return fail(i.type==='reel'?'Escreva os metros gastos por raquete.':'Escreva os conjuntos gastos por raquete.',k);
+if(!okJobs||!okClients||!okStock)return fail('Os registos ainda não abriram. Espere um momento e tente outra vez.');
 busy=true;$('save').disabled=true;$('save').textContent='A guardar…';
 try{need();let c=clients.find(x=>norm(x.name)===norm(v.client));if(!c){c={id:db.collection('clients').doc().id,name:v.client.trim(),phone:v.phone.trim(),notes:'',created:Date.now()};await db.doc('clients/'+c.id).set(strip(c));if(!cl(c.id))clients.push(c)}
-const old=jobs.find(j=>j.id===editing),mains=v.mains.trim(),esp=x=>x.trim().replace(',','.'),gm=esp(v.gm);
+const old=jobs.find(j=>j.id===editing),antes=new Map([ia,ib].filter(Boolean).map(i=>[i.id,old?gasto(old,i.id):0])),mains=v.mains.trim(),esp=x=>x.trim().replace(',','.'),gm=esp(v.gm);
 const id=editing||db.collection('jobs').doc().id;
-await saveJob(id,{...(old||{created:Date.now(),status:'todo',price:null,paid:null,method:'',paidAt:null}),clientId:c.id,clientName:c.name,racket:v.racket.trim(),mains,gm,cross:v.same?mains:v.cross.trim(),gc:v.same?gm:esp(v.gc),tm:num(v.tm),tc:num(v.tc),unit:v.unit,supply:v.supply,grip:v.grip,gripColor:v.grip?v.gripColor.trim():'',gripSize:v.gripSize,qty:Number(v.qty),date:(dateSet&&v.date)||iso(),notes:v.notes.trim()});
-$('form').close();toast(editing?'Alterações guardadas.':'Raquete registada.');editing=null}catch(e){fail(errText(e))}finally{busy=false;$('save').disabled=false;$('save').textContent='Guardar'}};
-$('jf').addEventListener('input',e=>{if(e.target.id==='date')dateSet=true;if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id);sync()});
+await saveJob(id,{...(old||{created:Date.now(),status:'todo',price:null,paid:null,method:'',paidAt:null}),clientId:c.id,clientName:c.name,racket:v.racket.trim(),mains,gm,cross:v.same?mains:v.cross.trim(),gc:v.same?gm:esp(v.gc),tm:num(v.tm),tc:num(v.tc),unit:v.unit,supply:v.supply,grip:v.grip,gripColor:v.grip?v.gripColor.trim():'',gripSize:v.gripSize,qty:Number(v.qty),sm:ia?ia.id:'',um:ia?num(v.um):null,sc:ib?ib.id:'',uc:ib?num(v.uc):null,date:(dateSet&&v.date)||iso(),notes:v.notes.trim()});
+$('form').close();toast(editing?'Alterações guardadas.':'Raquete registada.');editing=null;
+const novo=jobs.find(j=>j.id===id),av=[...antes].filter(([k,g])=>novo&&gasto(novo,k)>g&&low(item(k))).map(([k])=>{const i=item(k),n=rest(i);return n>0?`Restam ${un(i,n)} de ${sNome(i)}.`:`Acabou ${sNome(i)}.`});if(av.length){$('wp').textContent=av.join(' ');$('warn').showModal();$('wt').focus()}}catch(e){fail(errText(e))}finally{busy=false;$('save').disabled=false;$('save').textContent='Guardar'}};
+$('jf').addEventListener('input',e=>{if(e.target.id==='date')dateSet=true;if(e.target.id==='sm'||e.target.id==='sc')pick(e.target.id);if(e.target.id==='same'){const i=item($('sm').value);if(i)$('um').value=dec(porRaquete(i,e.target.checked));if(e.target.checked)$('sc').value=$('uc').value=''}if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id);sync()});
 $('jf').addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea')){noSug();if(['client','racket','mains','cross'].includes(e.target.id))sugs(e.target.id)}});
 $('jf').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.preventDefault()});
 $('jf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b){const i=b.parentElement.dataset.for;$(i).value=b.dataset.b+' ';sugs(i);sync()}
 if(b.dataset.v!=null){const i=b.parentElement.dataset.for;$(i).value=b.dataset.v;noSug();sync()}if(b.dataset.q){$('qty').value=Math.min(99,Math.max(1,(parseInt($('qty').value,10)||1)+Number(b.dataset.q)));sync()}
 if(b.dataset.c){$('gripColor').value=b.dataset.c}
-if(b.id==='repeat'){const j=jobVals(jobs.find(x=>x.id===b.dataset.last)),v=vals();put({...v,...Object.fromEntries(['racket','mains','gm','cross','gc','tm','tc','unit','supply','gripSize','same'].map(k=>[k,j[k]]))});sync()}
+if(b.id==='repeat'){const j=jobVals(jobs.find(x=>x.id===b.dataset.last)),v=vals();for(const [k,u] of [['sm','um'],['sc','uc']])if(![...$(k).options].some(o=>o.value===j[k]))j[k]=j[u]='';put({...v,...Object.fromEntries(['racket','mains','gm','cross','gc','tm','tc','unit','supply','gripSize','sm','um','sc','uc','same'].map(k=>[k,j[k]]))});sync()}
 if(b.id==='del'){const j=jobs.find(x=>x.id===editing);if(!j||busy)return;(async()=>{try{need();await db.doc('jobs/'+j.id).delete();$('form').close();toast('Registo apagado.',()=>saveJob(j.id,j).catch(e=>toast(errText(e))))}catch(e){toast(errText(e))}})()}});
 
 const steps=j=>{const n=Math.max(0,ST.indexOf(j.status)),p=isPaid(j),id=esc(j.id),dt=x=>x?`<small>${esc(day(x))}</small>`:'';
@@ -287,14 +322,17 @@ const card=j=>{const hy=hib(j);
 return`<article class="card"><button class="open" data-id="${esc(j.id)}"><span class="ten ${j.status==='ready'||j.status==='done'?j.status:'todo'}"><small>vert. / horiz.</small><b${(dec(j.tm)+dec(j.tc)).length>5?' class="s"':''}>${esc(dec(j.tm)||'–')} / ${esc(dec(j.tc)||'–')}</b><small>${esc(j.unit)}</small></span><span><h3>${esc(nameOf(j))}</h3><p>${esc(j.racket)}</p><p class="soft">${hy?`V: ${esc(corda(j,'mains')||'–')}<br>H: ${esc(corda(j,'cross'))}`:esc(corda(j,'mains')||'Corda não indicada')}</p></span></button>
 <div class="tags">${qt(j)>1?`<span>${nr(qt(j))}</span>`:''}${j.supply==='client'?'<span>Cordas do cliente</span>':''}${j.grip?`<span><i class="dot" style="background:${COLORS[Object.keys(COLORS).find(k=>norm(k)===norm(j.gripColor))]||'transparent'}"></i>${j.grip==='grip'?'Grip':'Overgrip'} ${esc(String(j.gripColor||'').toLowerCase())}</span>`:''}${j.price!=null?`<span>${payText(j)}</span>`:''}</div>
 ${steps(j)}</article>`};
-const render=()=>{document.body.dataset.view=view;$('h').textContent={raquetes:'Raquetes',clientes:'Clientes',contas:'Contas'}[view];for(const k of['raquetes','clientes','contas'])$('v-'+k).hidden=k!==view;document.querySelectorAll('nav [data-go]').forEach(b=>b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-if(!okJobs||!okClients)return;
+const render=()=>{document.body.dataset.view=view;$('h').textContent={raquetes:'Raquetes',clientes:'Clientes',stock:'Stock',contas:'Contas'}[view];for(const k of['raquetes','clientes','stock','contas'])$('v-'+k).hidden=k!==view;document.querySelectorAll('nav [data-go]').forEach(b=>b.dataset.go===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+if(!okJobs||!okClients||!okStock)return;
+const L=stock.filter(i=>low(i)&&rest(i)>0);$('sb').hidden=!L.length;$('sb').textContent=L.length;$('lowbar').hidden=!L.length;$('lowbar').textContent='Quase a acabar: '+L.map(i=>`${sNome(i)}, ${un(i,rest(i))}`).join('; ');
 const todo=soma(jobs.filter(j=>j.status==='todo')),rd=soma(jobs.filter(j=>j.status==='ready')),np=soma(jobs.filter(due));
 $('sum').textContent=jobs.length?`${nr(todo)} por fazer, ${rd} ${rd===1?'pronta':'prontas'} a entregar e ${np} por pagar.`:'Sem limite de registos. Comece pela primeira raquete.';
 if(view==='raquetes'){$('filters').innerHTML=FIL.map(([k,t,f])=>`<button data-f="${k}" aria-pressed="${k===fil}"><b>${jobs.filter(f).length}</b>${t}</button>`).join('');
 const q=norm($('q').value),a=jobs.filter(j=>q?norm([nameOf(j),j.racket,corda(j,'mains'),corda(j,'cross'),j.notes].join(' ')).includes(q):FIL.find(f=>f[0]===fil)[2](j)).sort(byDate);
 $('jobs').innerHTML=a.slice(0,max).map(card).join('')||`<div class="empty"><h2>${jobs.length?'Nada aqui':'Ainda não há raquetes'}</h2><p>${q?'Nenhum registo corresponde à procura.':jobs.length?'Não há raquetes neste filtro.':'Registe o cliente, a raquete, as cordas e a tensão. Na vez seguinte, basta repetir.'}</p>${jobs.length?'':'<button class="go" data-new>Registar a primeira raquete</button>'}</div>`;$('more').hidden=a.length<=max}
 if(view==='clientes'){const q=norm($('cq').value);$('clients').innerHTML=clients.filter(c=>norm(c.name+' '+c.phone).includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt')).map(c=>{const m=jobs.filter(j=>j.clientId===c.id).sort(byDate),o=soma(m.filter(due));return`<button class="card" style="text-align:left;gap:2px" data-cl="${esc(c.id)}"><h3 style="font-size:23px">${esc(c.name)}</h3><span style="font-weight:500">${nr(soma(m))}${m[0]?', última a '+esc(day(m[0].date)):''}</span>${c.phone?`<span class="soft">${esc(c.phone)}</span>`:''}${o?`<span>${nr(o)} por pagar</span>`:''}</button>`}).join('')||'<div class="empty"><h2>Sem clientes para mostrar</h2><p>Os clientes são criados quando regista uma raquete.</p></div>'}
+if(view==='stock'){$('stocks').innerHTML=[...stock].sort((a,b)=>(rest(a)<=0)-(rest(b)<=0)||sNome(a).localeCompare(sNome(b),'pt')).map(i=>{const n=rest(i),pr=porRaquete(i,true),full=i.type==='reel'?Number(i.size)||Number(i.start)||1:Math.max(Number(i.start)||1,1),q=Math.max(0,Math.floor(n/pr+1e-9));
+return`<button class="card" style="text-align:left;font-weight:500" data-s="${esc(i.id)}"><h3 style="font-size:23px">${esc(sNome(i))}</h3><span><span class="left">${un(i,Math.max(0,n))}</span>${i.type==='reel'?` de ${un(i,full)}`:''}</span><span class="meter"><i style="width:${Math.max(0,Math.min(100,n/full*100))}%"></i></span>${n<=0?`<span class="lowtag">Acabou${n<0?`, faltaram ${un(i,-n)}`:''}</span>`:`${low(i)?'<span class="lowtag">Quase a acabar</span>':''}<span class="soft">Dá para cerca de ${nr(q)}</span>`}</button>`}).join('')||'<div class="empty"><h2>Ainda não há cordas no stock</h2><p>Adicione um rolo de 200 m ou conjuntos individuais. Depois, em cada serviço, escolha a corda e os metros são descontados.</p></div>'}
 if(view==='contas'){const M=[];for(let i=5;i>=0;i--){const d=new Date;d.setDate(1);d.setMonth(d.getMonth()-i);const k=iso(d).slice(0,7);M.push({t:d.toLocaleDateString('pt-PT',{month:'short',year:'2-digit'}),k,v:jobs.filter(j=>String(j.paidAt).startsWith(k)).reduce((s,j)=>s+(Number(j.paid)||0),0)})}
 const top=Math.max(1,...M.map(m=>m.v)),k=M[5].k,by={};jobs.filter(j=>String(j.paidAt).startsWith(k)).forEach(j=>{const m=j.method||'Por definir';by[m]=(by[m]||0)+(Number(j.paid)||0)});const D=jobs.filter(due).sort(byDate);
 $('v-contas').innerHTML=`<h2>Este mês</h2><div class="big"><div><b class="num">${eur(M[5].v)}</b>recebidos</div><div><b class="num">${soma(jobs.filter(j=>String(j.date).startsWith(k)))}</b>raquetes recebidas</div></div>
@@ -308,35 +346,49 @@ try{need();await db.doc('clients/'+cid).set({...strip(c),name,phone:$('cPhone').
 $('cNew').onclick=()=>{const c=cl(cid);$('cd').close();openForm(null,{client:c.name})};
 $('cDel').onclick=async()=>{const c=cl(cid);try{need();await db.doc('clients/'+cid).delete();$('cd').close();toast('Cliente apagado.',()=>db.doc('clients/'+c.id).set(strip(c)).catch(e=>toast(errText(e))))}catch(e){toast(errText(e))}};
 
+const sType=()=>{const re=seg('stype')==='reel';$('sSizeL').hidden=!re;$('sLeftT').textContent=re?'Restam agora (m)':'Quantos tem agora';$('sLowT').textContent=re?'Avisar quando restarem (m)':'Avisar quando restarem'};
+const openStock=(id,like)=>{const i=item(id),b=i||like;sid=id||null;setSeg('stype',b?.type||'reel');$('sName').value=b?.name||'';$('sGauge').value=b?.gauge||'';$('sSize').value=dec(b?.size??200);$('sLeft').value=i?dec(rest(i)):like?dec(like.type==='reel'?like.size:like.start):'200';$('sLow').value=dec(b?.low??24);
+$('st').textContent=i?sNome(i):'Adicionar corda';$('stypeS').hidden=!!i;$('sMore').hidden=$('sDel').hidden=!i;$('se').hidden=true;document.querySelector('[data-for=sName]').innerHTML='';sType();
+if(i)$('sHist').innerHTML=jobs.filter(j=>gasto(j,id)).sort(byDate).map(j=>`<button type="button" data-h="${esc(j.id)}"><b>${esc(nameOf(j))}</b>, ${esc(day(j.date))}<br>${un(i,r2(gasto(j,id)))}${qt(j)>1?' em '+nr(qt(j)):''}</button>`).join('')||'<p>Ainda não foi usada em nenhum serviço.</p>';
+if(!$('sd').open)$('sd').showModal();$('st').focus();$('sd').scrollTop=0};
+$('sf').addEventListener('input',e=>{const t=e.target;if(t.name==='stype'){const re=t.value==='reel';$('sLeft').value=re?$('sSize').value||'200':'1';$('sLow').value=re?'24':'1';sType()}if(t.id==='sSize'&&!sid)$('sLeft').value=t.value;if(t.id==='sName')sugs('sName')});
+$('sf').addEventListener('focusin',e=>{if(e.target.id==='sName')sugs('sName');else if(e.target.matches('input'))document.querySelector('[data-for=sName]').innerHTML=''});
+$('sf').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.preventDefault()});
+$('sf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b){$('sName').value=b.dataset.b+' ';sugs('sName')}if(b.dataset.v!=null){$('sName').value=b.dataset.v;b.parentElement.innerHTML=''}});
+$('sf').onsubmit=async e=>{e.preventDefault();const bad=(t,k)=>{$('se').textContent=t;$('se').hidden=false;$('se').scrollIntoView({block:'center'});$(k).focus()},i=item(sid),type=i?i.type:seg('stype'),re=type==='reel',size=num($('sSize').value),left=num($('sLeft').value),lw=num($('sLow').value);
+if(!$('sName').value.trim())return bad('Falta o nome da corda.','sName');if(re&&!(size>0))return bad('Escreva quantos metros tem o rolo completo.','sSize');if(left==null)return bad('Escreva quanto resta agora.','sLeft');if(lw==null)return bad('Escreva com quanto quer ser avisado.','sLow');
+try{need();const id=sid||db.collection('stock').doc().id;await db.doc('stock/'+id).set({...(i?strip(i):{created:Date.now()}),type,name:$('sName').value.trim(),gauge:$('sGauge').value.trim().replace(',','.'),size:re?size:null,start:i&&$('sLeft').value===dec(rest(i))?i.start:r2(left+(i?usado(id):0)),low:lw});$('sd').close();toast(i?'Stock atualizado.':'Corda adicionada ao stock.')}catch(x){bad(errText(x),'sName')}};
+$('sNew').onclick=()=>openStock();$('sAgain').onclick=()=>openStock(null,item(sid));
+$('sDel').onclick=async()=>{const i=item(sid);if(!i)return;try{need();await db.doc('stock/'+i.id).delete();$('sd').close();toast('Corda apagada do stock.',()=>db.doc('stock/'+i.id).set(strip(i)).catch(e=>toast(errText(e))))}catch(e){toast(errText(e))}};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if('close'in d)b.closest('dialog').close();
 if(d.go)location.hash=d.go;
 if(b.id==='new'||'new'in d)openForm();
 if(d.f){fil=d.f;max=60;$('q').value='';render()}
 if(b.id==='more'){max+=60;render()}
-if(d.id)openForm(d.id);if(d.h){$('cd').close();openForm(d.h)}if(d.cl)openClient(d.cl);
+if(d.id)openForm(d.id);if(d.h){$('cd').close();$('sd').close();openForm(d.h)}if(d.s)openStock(d.s);if(d.cl)openClient(d.cl);
 if(d.st){const j=jobs.find(x=>x.id===d.j),n=ST.indexOf(d.st);if(!j||j.status===d.st)return;b.disabled=true;
 await patch(j,{status:d.st,readyAt:n<1?null:j.readyAt||(n===1?iso():null),doneAt:n<2?null:iso()},{todo:'Voltou a por fazer.',ready:'Marcada como pronta.',done:'Marcada como entregue.'}[d.st]);b.disabled=false}
 if(d.pay){payId=d.pay;const j=jobs.find(x=>x.id===payId);if(!j)return;const p=isPaid(j);$('pt').textContent=(p?'Pagamento de ':'Receber de ')+nameOf(j);$('pi').textContent=(qt(j)>1?nr(qt(j))+', ':'')+j.racket+(!p&&Number(j.paid)?`. Já tinha pago ${eur(j.paid)}.`:'');
 $('amount').value=dec(j.price);setSeg('method',j.method||'');$('pok').textContent=p?'Guardar pagamento':'Marcar como paga';$('unpay').hidden=!p;$('pe').hidden=true;$('pay').showModal();$(p?'pt':'amount').focus()}
 if(b.id==='unpay'){const j=jobs.find(x=>x.id===payId);$('pay').close();if(j)patch(j,{price:null,paid:null,method:'',paidAt:null},'Voltou a ficar por pagar.')}
-if(b.id==='csv'){const c=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},L=o=>Object.fromEntries(SEG[o]),T=[['Data','Cliente','Telemóvel','Raquete','Número de raquetes','Corda vertical','Espessura vertical','Corda horizontal','Espessura horizontal','Tensão vertical','Tensão horizontal','Unidade','Cordas fornecidas por','Fita','Cor da fita','Tamanho da pega','Preço','Quantia paga','Forma de pagamento','Estado','Pagamento','Notas'],...[...jobs].sort(byDate).map(j=>[j.date,nameOf(j),cl(j.clientId)?.phone,j.racket,qt(j),j.mains,j.gm,j.cross,j.gc,dec(j.tm),dec(j.tc),j.unit,j.supply==='client'?'Cliente':'Encordoador',L('grip')[j.grip||''],j.gripColor,j.gripSize,dec(j.price),dec(j.paid),j.method,STN[j.status],isPaid(j)?'Paga':'Por pagar',j.notes])];
+if(b.id==='csv'){const c=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},L=o=>Object.fromEntries(SEG[o]),T=[['Data','Cliente','Telemóvel','Raquete','Número de raquetes','Corda vertical','Espessura vertical','Corda horizontal','Espessura horizontal','Tensão vertical','Tensão horizontal','Unidade','Cordas fornecidas por','Gasto do stock','Fita','Cor da fita','Tamanho da pega','Preço','Quantia paga','Forma de pagamento','Estado','Pagamento','Notas'],...[...jobs].sort(byDate).map(j=>[j.date,nameOf(j),cl(j.clientId)?.phone,j.racket,qt(j),j.mains,j.gm,j.cross,j.gc,dec(j.tm),dec(j.tc),j.unit,j.supply==='client'?'Cliente':'Encordoador',[...new Set([j.sm,j.sc])].map(item).filter(Boolean).map(i=>un(i,r2(gasto(j,i.id)))).join(' + '),L('grip')[j.grip||''],j.gripColor,j.gripSize,dec(j.price),dec(j.paid),j.method,STN[j.status],isPaid(j)?'Paga':'Por pagar',j.notes])];
 try{await dl.save({filename:'raquetes-'+iso()+'.csv',data:'\ufeff'+T.map(r=>r.map(c).join(';')).join('\r\n')})}catch{toast('A cópia não foi guardada.')}}});
 $('pf').onsubmit=e=>{e.preventDefault();const j=jobs.find(x=>x.id===payId),v=num($('amount').value);if(v==null||!/^\s*\d+([.,]\d+)?\s*€?\s*$/.test($('amount').value)){$('pe').textContent='Escreva quanto o cliente pagou.';$('pe').hidden=false;$('amount').focus();return}
 $('pay').close();if(j)patch(j,{price:v,paid:v,method:seg('method'),paidAt:isPaid(j)&&j.paidAt||iso()},'Pagamento registado.')};
 $('amount').oninput=()=>$('pe').hidden=true;
 $('q').oninput=$('cq').oninput=()=>{max=60;render()};
-const route=()=>{const h=location.hash.slice(1);view=['raquetes','clientes','contas'].includes(h)?h:'raquetes';render();scrollTo(0,0)};addEventListener('hashchange',route);
+const route=()=>{const h=location.hash.slice(1);view=['raquetes','clientes','stock','contas'].includes(h)?h:'raquetes';render();scrollTo(0,0)};addEventListener('hashchange',route);
 
 const note=t=>{$('note').textContent=t;$('note').hidden=!t};
-let restore=null;const back=()=>{if(!okJobs||!okClients||!restore)return;const r=restore;restore=null;if(r.f&&(!r.id||jobs.some(j=>j.id===r.id))){openForm(r.id,r.f);dateSet=r.ds}else if(r.c)openClient(r.cid,r.c)};
+let restore=null;const back=()=>{if(!okJobs||!okClients||!okStock||!restore)return;const r=restore;restore=null;if(r.f&&(!r.id||jobs.some(j=>j.id===r.id))){openForm(r.id,r.f);dateSet=r.ds}else if(r.c)openClient(r.cid,r.c)};
 const start=async s=>{restore=s?.f||s?.c?s:null;route();
 const slow=setTimeout(()=>note('Ainda não foi possível abrir os registos. Feche e volte a abrir a aplicação.'),10000);
 db=await claude.use('db').catch(()=>null);
 if(!db){clearTimeout(slow);$('sum').textContent='Registos indisponíveis.';note('Para ver e guardar registos, inicie sessão no Claude com a conta que tem acesso a esta aplicação.');return}
 const dead=()=>{clearTimeout(slow);note('Os registos deixaram de responder. Feche e volte a abrir a aplicação.')};
-const live2=(n,set)=>db.collection(n).onSnapshot(q=>{set(q.docs.map(d=>({...d.data(),id:d.id})),q.metadata.fromCache);if(okJobs&&okClients){clearTimeout(slow);note('');render();back()}},dead);
-live2('clients',(a,c)=>{clients=a;okClients=okClients||!c});live2('jobs',(a,c)=>{jobs=a;okJobs=okJobs||!c});
+const live2=(n,set)=>db.collection(n).onSnapshot(q=>{set(q.docs.map(d=>({...d.data(),id:d.id})),q.metadata.fromCache);if(okJobs&&okClients&&okStock){clearTimeout(slow);note('');render();back()}},dead);
+live2('stock',(a,c)=>{stock=a;okStock=okStock||!c});live2('clients',(a,c)=>{clients=a;okClients=okClients||!c});live2('jobs',(a,c)=>{jobs=a;okJobs=okJobs||!c});
 claude.use('downloads').then(d=>{dl=d;if(view==='contas')render()}).catch(()=>{});
 claude.use('user').then(async u=>{if(u&&await u.canEdit()===false)note('A sua conta só pode ver esta página. Peça ao dono que o convide como Editor para usar os registos.')}).catch(()=>{})};
 const hot=window.claude?.hot;hot?.snapshot(()=>$('form').open?{id:editing,f:vals(),ds:dateSet}:$('cd').open?{cid,c:[$('cName').value,$('cPhone').value,$('cNotes').value]}:{});
